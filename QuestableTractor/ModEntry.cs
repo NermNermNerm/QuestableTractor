@@ -240,7 +240,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             if (!this.restoreTractorQuestController.IsStarted)
             {
                 this.LogTrace($"Added conversation key: {ConversationKeys.TractorNotFound}");
-                Game1.player.activeDialogueEvents.Add(ConversationKeys.TractorNotFound, 4);
+                Game1.player.activeDialogueEvents[ConversationKeys.TractorNotFound] = 4;
             }
             else
             {
@@ -251,7 +251,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 {
                     string keyOfTheDay = possibleHintTopics[Game1.random.Next(possibleHintTopics.Length)];
                     this.LogTrace($"Added conversation key: {keyOfTheDay}");
-                    Game1.player.activeDialogueEvents.Add(keyOfTheDay, 4);
+                    Game1.player.activeDialogueEvents[keyOfTheDay] = 4;
                 }
                 else
                 {
@@ -273,7 +273,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         }
 
         [EventPriority(EventPriority.Low)] // Causes us to come after TractorMod's, which does not set EventPriority
-        internal void OnAssetRequested(object? _, AssetRequestedEventArgs e)
+        private void OnAssetRequested(object? _, AssetRequestedEventArgs e)
         {
             // this.Monitor.Log($"OnAssetRequested({e.NameWithoutLocale.Name})");
             if (e.NameWithoutLocale.IsEquivalentTo(SpritesPseudoPath))
