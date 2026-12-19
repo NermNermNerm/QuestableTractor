@@ -55,7 +55,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     case WatererQuestState.RobinFingered:
                     case WatererQuestState.MaruFingered:
                     case WatererQuestState.MaruFingeredByDemetrius:
-                        this.Spout(n, LF($"Sure, I'd love to have a go at fixing it, afterall, it's practically a family heirloom!$4#$b#But let's have a look at it...  Hm...$2#$b#Yeah, all the fittings are shot.  If you can get me {goldBarCount} gold bars, I can get it working again.#$b#I know, usually brass is used for this sort of thing, but it's surprisingly hard to come by around here."));
+                        this.Spout(n, LF($"Sure, I'd love to have a go at fixing it, afterall, it's practically a family heirloom!$h#$b#But let's have a look at it...  Hm...$2#$b#Yeah, all the fittings are shot.  If you can get me {goldBarCount} gold bars, I can get it working again.#$b#I know, usually brass is used for this sort of thing, but it's surprisingly hard to come by around here."));
                         this.State = WatererQuestState.GetGoldBars;
                         break;
                     case WatererQuestState.GetGoldBars:
