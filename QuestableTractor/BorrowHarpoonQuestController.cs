@@ -131,7 +131,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
 
             long ms = watch.ElapsedMilliseconds;
-            if (ms > 10)
+            if (ms > 20)
             {
                 this.LogWarning($"IsActuallyFishing took {watch.Elapsed.TotalMilliseconds}.  If you're experiencing unpleasant lag while fishing on the farm, you can temporarily disable the VisibleFish mod until you complete the 'We need a bigger pole' quest to get past this problem.");
             }
