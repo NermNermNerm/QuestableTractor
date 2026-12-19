@@ -1,17 +1,18 @@
 using System;
 using StardewModdingAPI;
+using StardewModdingAPI.Utilities;
 using StardewValley;
 
 namespace NermNermNerm.Stardew.QuestableTractor
 {
     /// <summary>
-    ///   A class for polling the Master Player's ModData collection for a
+    ///   A class for polling the Master Player's ModData collection
     /// </summary>
     public class MasterPlayerModDataMonitor : IDisposable
     {
         private readonly IModHelper helper;
         private readonly string key;
-        private string? valueAtLastCheck;
+        private readonly PerScreen<string?> valueAtLastCheck = new();
         private readonly Action onChange;
 
         public MasterPlayerModDataMonitor(IModHelper helper, string key, Action onChanged)
@@ -20,13 +21,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.key = key;
             this.onChange = onChanged;
 
-            if (Game1.MasterPlayer is null || Game1.player is null || Game1.IsMasterGame)
+            if (Game1.MasterPlayer is null || Game1.player is null || Game1.IsMasterGame || Context.ScreenId != 0)
             {
-                this.valueAtLastCheck = null;
+                this.valueAtLastCheck.Value = null;
             }
             else
             {
-                Game1.MasterPlayer.modData.TryGetValue(key, out this.valueAtLastCheck);
+                Game1.MasterPlayer.modData.TryGetValue(key, out var value);
+                this.valueAtLastCheck.Value = value;
             }
 
             this.helper.Events.GameLoop.OneSecondUpdateTicked += this.GameLoop_OneSecondUpdateTicked;
@@ -36,14 +38,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             if (Game1.MasterPlayer is null || Game1.player is null || Game1.IsMasterGame)
             {
-                this.valueAtLastCheck = null;
+                this.valueAtLastCheck.Value = null;
             }
             else
             {
                 Game1.MasterPlayer.modData.TryGetValue(this.key, out string? currentValue);
-                if (currentValue != this.valueAtLastCheck)
+                if (currentValue != this.valueAtLastCheck.Value)
                 {
-                    this.valueAtLastCheck = currentValue;
+                    this.valueAtLastCheck.Value = currentValue;
                     this.onChange();
                 }
             }
