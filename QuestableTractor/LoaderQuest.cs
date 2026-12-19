@@ -60,8 +60,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        public override bool IsConversationPiece(Item? item) =>
-            item?.ItemId == ObjectIds.AlexesOldShoe || item?.ItemId == ObjectIds.DisguisedShoe || base.IsConversationPiece(item);
+        public override bool IsConversationPiece(Item item) =>
+            base.IsConversationPiece(item) || item.ItemId == ObjectIds.AlexesOldShoe || item.ItemId == ObjectIds.DisguisedShoe;
 
         public override void GotWorkingPart(Item workingPart)
         {
@@ -76,27 +76,27 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 this.State = LoaderQuestState.FindSomeShoes;
                 this.InvalidateGarbageCanData();
             }
-            else if (n.Name == "Sam" && this.State < LoaderQuestState.SnagAlexsOldShoes && this.State > LoaderQuestState.TalkToClint)
+            else if (n.Name == "Sam" && this.State is < LoaderQuestState.SnagAlexsOldShoes and > LoaderQuestState.TalkToClint)
             {
                 this.Spout(n, L("Shoes, yeah man, nice shoes cost a fortune.  My gig at the library barely pays, so I roll around in these supercheapies from Joja.  I color mine every once in a while so they look fresh."));
             }
-            else if (n.Name == "Abigail" && this.State < LoaderQuestState.SnagAlexsOldShoes && this.State > LoaderQuestState.TalkToClint)
+            else if (n.Name == "Abigail" && this.State is < LoaderQuestState.SnagAlexsOldShoes and > LoaderQuestState.TalkToClint)
             {
                 this.Spout(n, L("Cheap shoes!  And you somehow deduce that *I* am authority on such matters?$5#$b#Heh.  Perhaps I am!$1#$b#Back before the Jojamart we'd order them online, but now, I've learned the art of Thrift Stores.  I'm actually kindof glad it happened, I really like shopping at thrift stores.#$b#Cheaper than that?  Welp, you could try dumpster-diving!$1"));
             }
-            else if (n.Name == "Haley" && this.State < LoaderQuestState.SnagAlexsOldShoes && this.State > LoaderQuestState.TalkToClint)
+            else if (n.Name == "Haley" && this.State is < LoaderQuestState.SnagAlexsOldShoes and > LoaderQuestState.TalkToClint)
             {
                 this.Spout(n, L("Ladies' shoes I know.  Men's shoes I don't.  'Cheap' shoes are definitely not something I spend time thinking about.$3"));
             }
-            else if (n.Name == "Emily" && this.State < LoaderQuestState.SnagAlexsOldShoes && this.State > LoaderQuestState.TalkToClint)
+            else if (n.Name == "Emily" && this.State is < LoaderQuestState.SnagAlexsOldShoes and > LoaderQuestState.TalkToClint)
             {
                 this.Spout(n, L("Well, I mostly get my shoes from secondhand stores, but I don't really know about men's shoes.  Have you asked Sam, or Alex?"));
             }
-            else if (n.Name == "Sebastian" && this.State < LoaderQuestState.SnagAlexsOldShoes && this.State > LoaderQuestState.TalkToClint)
+            else if (n.Name == "Sebastian" && this.State is < LoaderQuestState.SnagAlexsOldShoes and > LoaderQuestState.TalkToClint)
             {
                 this.Spout(n, L("Shoes..  Yeah man, decent shoes cost a fortune.  I always wear black, though, which makes it easy.  Blacken anything and it looks cool."));
             }
-            else if (n.Name == "Alex" && this.State < LoaderQuestState.SnagAlexsOldShoes && this.State > LoaderQuestState.TalkToClint)
+            else if (n.Name == "Alex" && this.State is < LoaderQuestState.SnagAlexsOldShoes and > LoaderQuestState.TalkToClint)
             {
                 this.PlantShoesNextToDwarf();
                 this.Spout(n, L("I got these new shoes yesterday 'cuz my old pair had a brown smudge.#$b#I just threw them into the garbage. I would've donated them but I don't like the idea of some weirdo wearing my shoes, ya know?#$b#What size do I wear?  14EEE. . . .  Wait, why do you ask?"));
@@ -108,7 +108,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 this.Spout(n, L(". . . So...  what I think I'm hearing you say is you want me to scout the Mullner's trash can for shoes...#$b#You promise this is for a good cause?  Hm...  Okay.  I'll let you know if I come across them.#$b#I don't want to disturb you, but I'm not the only one nosing around town late at night.  I might not find them first."));
                 this.State = LoaderQuestState.LinusSniffing1;
             }
-            else if (n.Name == "Linus" && this.State > LoaderQuestState.LinusSniffing1 && this.State <= LoaderQuestState.LinusSniffing5)
+            else if (n.Name == "Linus" && this.State is > LoaderQuestState.LinusSniffing1 and <= LoaderQuestState.LinusSniffing5)
             {
                 this.Spout(n, L("No luck last night, but I'm keeping an eye out for those shoes!"));
             }
@@ -164,14 +164,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             var mines = Game1.locations.FirstOrDefault(l => l.Name == "Mine");
             var removedShoes = mines?.removeObject(placeInMineForShoes, showDestroyedObject: false);
-            if (removedShoes is not null)
-            {
-                this.LogTrace($"Shoes removed");
-            }
-            else
-            {
-                this.LogTrace($"No shoes near dwarf to remove");
-            }
+            this.LogTrace($"In RemoveShoesNearDwarf, Shoes removed? {removedShoes}");
         }
 
         private void InvalidateGarbageCanData()

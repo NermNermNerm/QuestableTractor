@@ -64,6 +64,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 return item is not null && this.IsConversationPiece(item);
             }
 
+            if (item is not null && !this.IsConversationPiece(item) && item is not Tool)
+            {
+                return false;
+            }
+
             if (Game1.activeClickableMenu is not null)
             {
                 return false;

@@ -61,7 +61,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             if (realQuestToFakeQuestMap.TryGetValue(__instance, out var fake))
             {
-                __result = fake.checkIfComplete(npc, null, probe);
+                __result = fake.checkIfComplete(npc, Game1.player.ActiveItem, probe);
                 return false;
             }
             else

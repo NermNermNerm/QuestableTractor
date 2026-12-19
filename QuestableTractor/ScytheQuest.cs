@@ -10,8 +10,9 @@ namespace NermNermNerm.Stardew.QuestableTractor
     public class ScytheQuest
         : TractorPartQuest<ScytheQuestState>
     {
-        private const string crawfishQiid = "(O)716";
-        private static readonly HashSet<string> shinyItems = new HashSet<string>() { "(O)80" /* quartz */, "(O)82" /* fire quartz */, "(O)68" /* topaz */, "(O)66" /* amethyst */, "(O)60" /* Emerald */, "(O)62" /* Aquamarine */, "(O)70" /* jade */};
+        private const string CrawfishQiid = "(O)716";
+        private static readonly HashSet<string> ShinyItems =
+            ["(O)80", "(O)82", "(O)68", "(O)66", "(O)60", "(O)62", "(O)70" /* jade */];
 
         internal ScytheQuest(ScytheQuestController controller)
             : base(controller)
@@ -23,6 +24,28 @@ namespace NermNermNerm.Stardew.QuestableTractor
         public override void GotWorkingPart(Item workingPart)
         {
             this.State = this.State with { Progress = ScytheQuestStateProgress.InstallPart };
+        }
+
+        public override bool IsConversationPiece(Item item)
+        {
+            if (base.IsConversationPiece(item))
+            {
+                return true;
+            }
+
+            if (this.State is { JasTradeKnown: true, JasPartGot: false } &&
+                ScytheQuest.ShinyItems.Contains(item.QualifiedItemId))
+            {
+                return true;
+            }
+
+            if (this.State is { VincentTradeKnown: true, VincentPartGot: false } &&
+                item.QualifiedItemId == ScytheQuest.CrawfishQiid)
+            {
+                return true;
+            }
+
+            return false;
         }
 
         public override void CheckIfComplete(NPC n, Item? item)
@@ -95,11 +118,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 this.Spout(n, L("I love how my jumprope sparkles in the sun now!  Did you have any luck getting it to fit back together?"));
             }
-            else if (n.Name == "Jas" && this.State.JasTradeKnown && !this.State.JasPartGot)
+            else if (n.Name == "Jas" && this.State is { JasTradeKnown: true, JasPartGot: false })
             {
                 // It'd be nice if there was a way to make this a little more interactive with Jas having, like a random taste-of-the-day and
                 //  only one gem will be shiny enough on that day.  I don't see a way to make that happen right now.
-                foreach (string shinyItemId in shinyItems)
+                foreach (string shinyItemId in ScytheQuest.ShinyItems)
                 {
                     var shinyThing = Game1.player.Items.FirstOrDefault(i => i?.QualifiedItemId == shinyItemId && i.Stack > 0);
                     if (shinyThing is not null)
@@ -128,11 +151,15 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 this.Spout(n, L("Did you have any luck getting it to fit back together?  I could probably help you put it back together, it sure came apart easy!$l"));
             }
-            else if (n.Name == "Vincent" && this.State.VincentTradeKnown && !this.State.VincentPartGot && this.TryTakeItemsFromPlayer(crawfishQiid, 3))
+            else if (n.Name == "Vincent" && this.State.VincentTradeKnown && !this.State.VincentPartGot && this.TryTakeItemsFromPlayer(ScytheQuest.CrawfishQiid, 3))
             {
                 this.AddQuestItemToInventory(ObjectIds.ScythePart1);
                 this.Spout(n, L("Ooh!  Oh these 3 crawdads would be great!  Thanks!  Here's your thingamajig.  I Hope it works!$l#$b#Sure, I won't tell Mom that you gave them to me if you want...  Why?$s"));
                 this.State = this.State with { VincentPartGot = true };
+            }
+            else if (n.Name == "Vincent" && item?.QualifiedItemId == ScytheQuest.CrawfishQiid)
+            {
+                this.Spout(n, L("Ooh!  Oh that's a nice big crawdad!  But I don't want it to be lonely!  Can you find some more?  I want 3."));
             }
             else if (n.Name == "Vincent" && itemIsBrokenPart && this.State.VincentTradeKnown && !this.State.VincentPartGot)
             {

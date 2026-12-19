@@ -27,7 +27,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
             else
             {
-                Game1.MasterPlayer.modData.TryGetValue(key, out var value);
+                Game1.MasterPlayer.modData.TryGetValue(key, out string? value);
                 this.valueAtLastCheck.Value = value;
             }
 

@@ -17,7 +17,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.questDescription = L("There's a rusty old tractor in the fields; it sure would be nice if it could be restored.  Perhaps the townspeople can help.");
         }
 
-        public override bool IsConversationPiece(Item? item)
+        public override bool IsConversationPiece(Item item)
         {
             return item?.ItemId == ObjectIds.BustedEngine || item?.ItemId == ObjectIds.WorkingEngine;
         }
