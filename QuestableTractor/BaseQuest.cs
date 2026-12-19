@@ -100,20 +100,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             if (oldNews.Add(n.Name + message) || this.isHeldItemRelatedToQuest)
             {
                 this.didNpcTalk = true;
-
-                // Conversation keys and location specific dialogs take priority.  We can't fix the location-specific
-                // stuff, but we can nix conversation topics.
-
-                // Forces it to see if there are Conversation Topics that can be pulled down.
-                // Pulling them down toggles their "only show this once" behavior.
-                n.checkForNewCurrentDialogue(Game1.player.getFriendshipHeartLevelForNPC(n.Name));
-
-                // Perhaps we should only nix topics that are for this mod?
-                // Can (maybe) be culled off of the tail end of 'n.CurrentDialogue.First().TranslationKey'
-                n.CurrentDialogue.Clear();
-
-                n.CurrentDialogue.Push(new Dialogue(n, null, message));
-                Game1.drawDialogue(n); // <- Push'ing or perhaps the clicking on the NPC causes this to happen anyway. so not sure if it actually helps.
+                Game1.DrawDialogue(new Dialogue(n, null, message));
             }
         }
 
