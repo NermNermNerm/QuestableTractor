@@ -41,13 +41,10 @@ namespace NermNermNerm.Stardew.QuestableTractor
         ///  Called on either actual or possible interaction with an NPC that could have bearing on a quest.
         /// </summary>
         /// <param name="n">The NPC the player is interacting with - can be null.</param>
-        /// <param name="number1"></param>
-        /// <param name="number2"></param>
         /// <param name="item"></param>
-        /// <param name="str">Seems the same as <paramref name="item"/>.Name in all cases.  Perhaps a holdover from an earlier iteration.</param>
         /// <param name="probe">
-        ///   True if the player is hovering over the NPC and (Utility.checkForCharacterInteractionAtTile) and the
-        ///   object the player is holding can be given as a gift to that NPC.
+        ///     True if the player is hovering over the NPC and (Utility.checkForCharacterInteractionAtTile) and the
+        ///     object the player is holding can be given as a gift to that NPC.
         /// </param>
         /// <returns>
         ///  <para>
@@ -60,22 +57,17 @@ namespace NermNermNerm.Stardew.QuestableTractor
         ///   isQuest property is true, a false return value will trigger a "Wrong person" error to show up in the HUD.
         ///  </para>
         /// </returns>
-        public override sealed bool checkIfComplete(NPC n, int number1, int number2, Item? item, string str, bool probe)
+        public sealed override bool checkIfComplete(NPC n, Item? item, bool probe)
         {
             if (probe)
             {
-                return n is not null && item is not null && this.IsConversationPiece(item);
+                return item is not null && this.IsConversationPiece(item);
             }
 
-            if (n is null)
+            if (Game1.activeClickableMenu is not null)
             {
                 return false;
             }
-
-            //if (item is not null && !this.IsConversationPiece(item))
-            //{
-            //    return false;
-            //}
 
             this.isHeldItemRelatedToQuest = item is not null && this.IsConversationPiece(item);
             this.didNpcTalk = false;

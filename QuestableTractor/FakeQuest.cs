@@ -14,7 +14,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         private static readonly Dictionary<Quest, FakeQuest> realQuestToFakeQuestMap = new Dictionary<Quest, FakeQuest>();
         private static bool hasHarmonyPatchBeenInstalled = false;
 
-        public abstract bool checkIfComplete(NPC n, int number1, int number2, Item? item, string str, bool probe);
+        public abstract bool checkIfComplete(NPC n, Item? item, bool probe);
 
         private readonly Quest realQuest = new Quest();
 
@@ -61,7 +61,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             if (realQuestToFakeQuestMap.TryGetValue(__instance, out var fake))
             {
-                __result = fake.checkIfComplete(npc, 0, 0, null, "", probe);
+                __result = fake.checkIfComplete(npc, null, probe);
                 return false;
             }
             else
@@ -74,7 +74,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             if (realQuestToFakeQuestMap.TryGetValue(__instance, out var fake))
             {
-                __result = fake.checkIfComplete(npc, 0, 0, item, "", probe);
+                __result = fake.checkIfComplete(npc, item, probe);
                 return false;
             }
             else
