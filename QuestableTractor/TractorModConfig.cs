@@ -214,7 +214,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
 
             // TractorMod creates a tractor on day start.  We remove it if it's not configured.  Otherwise, doing nothing is the right thing.
-            if (Game1.IsMasterGame && !this.mod.RestoreTractorQuestController.IsCompletedByMasterPlayer)
+            if (Game1.IsMasterGame && !this.mod.RestoreTractorQuestController.IsComplete)
             {
                 Farm farm = Game1.getFarm();
                 var tractorIds = farm.buildings.OfType<Stable>().Where(s => s.buildingType.Value == GarageBuildingId).Select(s => s.HorseId).ToHashSet();
@@ -241,22 +241,21 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 return;
             }
 
-            if (!this.mod.RestoreTractorQuestController.IsStartedByMasterPlayer
-                || (!this.mod.RestoreTractorQuestController.IsCompletedByMasterPlayer && this.mod.RestoreTractorQuestController.GetState(Game1.MasterPlayer) < RestorationState.BuildTractorGarage))
+            if (!this.mod.RestoreTractorQuestController.IsStarted
+                || (!this.mod.RestoreTractorQuestController.IsComplete && this.mod.RestoreTractorQuestController.GetState() < RestorationState.BuildTractorGarage))
             {
                 this.mod.LogTrace($"Disabled the ability to buy a tractor garage at Robin's.");
                 value.Builder = null;
             }
-            else if (!this.mod.RestoreTractorQuestController.IsCompletedByMasterPlayer && this.mod.RestoreTractorQuestController.GetState(Game1.MasterPlayer) < RestorationState.WaitingForSebastianDay1)
+            else if (!this.mod.RestoreTractorQuestController.IsComplete && this.mod.RestoreTractorQuestController.GetState() < RestorationState.WaitingForSebastianDay1)
             {
                 this.mod.LogTrace($"Discounted garage price at Robin's.");
                 value.BuildCost = 350;
-                value.BuildMaterials = new List<BuildingMaterial>
-                {
+                value.BuildMaterials = [
                     new BuildingMaterial() { ItemId = "(O)388", Amount = 300 }, // Wood
                     new BuildingMaterial() { ItemId = "(O)390", Amount = 200 }, // Stone
                     new BuildingMaterial() { ItemId = "(O)395", Amount = 1 }, // 1 cup of coffee
-                };
+                ];
             }
             else
             {

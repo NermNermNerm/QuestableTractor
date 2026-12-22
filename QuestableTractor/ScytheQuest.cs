@@ -26,7 +26,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.State = this.State with { Progress = ScytheQuestStateProgress.InstallPart };
         }
 
-        public override bool IsConversationPiece(Item item)
+        protected override bool IsConversationPiece(Item item)
         {
             if (base.IsConversationPiece(item))
             {
@@ -48,7 +48,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             return false;
         }
 
-        public override void CheckIfComplete(NPC n, Item? item)
+        protected override void CheckIfComplete(NPC n, Item? item)
         {
             bool itemIsBrokenPart = item?.ItemId == ObjectIds.BustedScythe;
             if (n.Name == "Clint" && this.State.Progress < ScytheQuestStateProgress.MissingParts)
@@ -174,7 +174,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         }
 
 
-        protected override void SetObjective()
+        public override void SetObjective()
         {
             switch (this.State.Progress)
             {

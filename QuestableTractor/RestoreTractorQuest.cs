@@ -17,12 +17,12 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.questDescription = L("There's a rusty old tractor in the fields; it sure would be nice if it could be restored.  Perhaps the townspeople can help.");
         }
 
-        public override bool IsConversationPiece(Item item)
+        protected override bool IsConversationPiece(Item item)
         {
             return item?.ItemId == ObjectIds.BustedEngine || item?.ItemId == ObjectIds.WorkingEngine;
         }
 
-        protected override void SetObjective()
+        public override void SetObjective()
         {
             switch (this.State)
             {
@@ -74,7 +74,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        public override void CheckIfComplete(NPC n, Item? item)
+        protected override void CheckIfComplete(NPC n, Item? item)
         {
             if (n.Name == "Lewis" && this.State == RestorationState.TalkToLewis)
             {

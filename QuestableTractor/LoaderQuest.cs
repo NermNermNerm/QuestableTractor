@@ -21,7 +21,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.questDescription = L("I found the front end loader attachment for the tractor, but it's all bent up and rusted through in spots.");
         }
 
-        protected override void SetObjective()
+        public override void SetObjective()
         {
             switch (this.State)
             {
@@ -60,7 +60,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        public override bool IsConversationPiece(Item item) =>
+        protected override bool IsConversationPiece(Item item) =>
             base.IsConversationPiece(item) || item.ItemId == ObjectIds.AlexesOldShoe || item.ItemId == ObjectIds.DisguisedShoe;
 
         public override void GotWorkingPart(Item workingPart)
@@ -68,7 +68,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.State = LoaderQuestState.InstallTheLoader;
         }
 
-        public override void CheckIfComplete(NPC n, Item? item)
+        protected override void CheckIfComplete(NPC n, Item? item)
         {
             if (n.Name == "Clint" && this.State == LoaderQuestState.TalkToClint)
             {

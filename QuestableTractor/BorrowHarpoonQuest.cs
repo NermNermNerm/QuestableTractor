@@ -14,7 +14,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.questDescription = L("There's something big down at the bottom of the farm pond.  Maybe Willy can loan me something to help get it out.");
         }
 
-        protected override void SetObjective()
+        public override void SetObjective()
         {
             switch (this.State)
             {
@@ -30,11 +30,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        public override bool IsConversationPiece(Item item) => item.QualifiedItemId == BorrowHarpoonQuestController.HarpoonToolQiid;
+        protected override bool IsConversationPiece(Item item) => item.QualifiedItemId == BorrowHarpoonQuestController.HarpoonToolQiid;
 
         public void LandedTheWaterer() => this.State = BorrowHarpoonQuestState.ReturnThePole;
 
-        public override void CheckIfComplete(NPC n, Item? item)
+        protected override void CheckIfComplete(NPC n, Item? item)
         {
             if (n.Name == "Willy" && this.State == BorrowHarpoonQuestState.ReturnThePole && this.TryTakeItemsFromPlayer(BorrowHarpoonQuestController.HarpoonToolQiid))
             {

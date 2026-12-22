@@ -12,14 +12,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
     public class RestoreTractorQuestController
         : BaseQuestController<RestorationState>
     {
-#pragma warning disable IDE0052 // Remove unread private members -- This is here to ensure it lives as long as the surrounding class.  If this class wasn't permanent, we'd dispose it.
-        private readonly MasterPlayerModDataMonitor monitor;
-#pragma warning restore IDE0052 // Remove unread private members
-
         public RestoreTractorQuestController(ModEntry mod) : base(mod)
         {
-            this.monitor = new MasterPlayerModDataMonitor(mod.Helper, ModDataKeys.MainQuestStatus, () => mod.TractorModConfig.TractorGarageBuildingCostChanged());
-
             this.Mod.PetFindsThings.AddObjectFinder(this.PetTargetFinder);
         }
 
@@ -43,20 +37,20 @@ namespace NermNermNerm.Stardew.QuestableTractor
             if (this.OverallQuestState == OverallQuestState.NotStarted)
             {
                 // Assume the tractor is unreachable - start the quest.
-                this.CreateQuestNew(Game1.player);
+                this.JoinQuest();
             }
         }
 
         public record EngineRequirement(string itemId, int quantity);
-        public static readonly IReadOnlyCollection<EngineRequirement> engineRequirements = new EngineRequirement[]
-        {
+        public static readonly IReadOnlyCollection<EngineRequirement> engineRequirements =
+        [
             new EngineRequirement(ObjectIds.BustedEngine, 1),
             new EngineRequirement("92" /* sap */, 20),
             new EngineRequirement("770" /* mixed seeds */, 5),
             new EngineRequirement("62" /* aquamarine */, 1),
-        };
+        ];
 
-        protected override string ModDataKey => ModDataKeys.MainQuestStatus;
+        public override string ModDataKey => ModDataKeys.MainQuestStatus;
 
         private Stable? GetGarage() => Game1.getFarm().buildings.OfType<Stable>().FirstOrDefault(s => s.buildingType.Value == TractorModConfig.GarageBuildingId);
 
@@ -70,7 +64,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     break;
                 case RestorationState.WaitingForMailFromRobinDay2:
                     newState = RestorationState.BuildTractorGarage;
-                    Game1.addMail(MailKeys.BuildTheGarage);
+                    this.AddMail(MailKeys.BuildTheGarage);
                     break;
                 case RestorationState.BuildTractorGarage:
                     var garage = this.GetGarage();
@@ -83,7 +77,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     newState = RestorationState.WaitingForSebastianDay2;
                     break;
                 case RestorationState.WaitingForSebastianDay2:
-                    Game1.addMail(MailKeys.FixTheEngine);
+                    this.AddMail(MailKeys.FixTheEngine);
                     newState = RestorationState.TalkToWizard;
                     break;
                 case RestorationState.BringStuffToForest:
@@ -93,7 +87,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     }
                     break;
                 case RestorationState.WaitForEngineInstall:
-                    Game1.player.mailbox.Add(MailKeys.TractorDoneMail);
+                    this.AddMail(MailKeys.TractorDoneMail);
                     newState = RestorationState.Complete;
                     break;
             }
@@ -119,11 +113,10 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 case RestorationState.WaitingForSebastianDay1:
                     this.Mod.TractorModConfig.TractorGarageBuildingCostChanged();
                     break;
-
             }
         }
 
-        protected override BaseQuest CreateQuest() => new RestoreTractorQuest();
+        public override BaseQuest CreateQuest() => new RestoreTractorQuest();
 
         protected override void OnDayStartedQuestNotStarted()
         {

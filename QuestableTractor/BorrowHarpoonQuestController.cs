@@ -12,6 +12,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
     public class BorrowHarpoonQuestController
         : BaseQuestController<BorrowHarpoonQuestState>
     {
+        // TODO: DELETE!  In favor of stock quests to get/return the pole.
         public const string HarpoonToolId = "NermNermNerm.QuestableTractor.Harpoon";
         public const string HarpoonToolQiid = ItemRegistry.type_tool + HarpoonToolId;
 
@@ -22,18 +23,18 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         public BorrowHarpoonQuestController(ModEntry entry) : base(entry) { }
 
-        protected override string ModDataKey => ModDataKeys.BorrowHarpoonQuestStatus;
+        public override string ModDataKey => ModDataKeys.BorrowHarpoonQuestStatus;
 
         protected override BorrowHarpoonQuestState AdvanceStateForDayPassing(BorrowHarpoonQuestState oldState) => oldState;
 
-        protected override BaseQuest CreateQuest() => new BorrowHarpoonQuest(this);
+        public override BaseQuest CreateQuest() => new BorrowHarpoonQuest(this);
 
-        public void StartQuest(Farmer player)
+        private void StartQuest(Farmer player)
         {
             if (!this.IsStarted)
             {
                 Game1.addHUDMessage(new HUDMessage(L("Whoah, I snagged onto something big down there, but this line's nowhere near strong enough to yank it up!"), HUDMessage.newQuest_type));
-                this.CreateQuestNew(player);
+                this.JoinQuest();
                 Game1.playSound("questcomplete"); // Note documentation suggests its for quest complete and "journal update".  That's what we are using it for.
             }
         }
@@ -149,25 +150,39 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// </remarks>
         private Item? ReplaceFish()
         {
-            // Ensure that the call is for fishing on the farm by the main player.
-            if (Game1.currentLocation != Game1.getFarm() || !Game1.IsMasterGame || !this.IsActuallyFishing())
+            // Ensure that the call is for fishing on the farm
+            if (Game1.currentLocation != Game1.getFarm() || !this.IsActuallyFishing())
             {
                 return null;
             }
 
             this.LogTrace($"Intercepted a call to Farm.GetFish");
 
-            var borrowHarpoonQuest = FakeQuest.GetFakeQuestByType<BorrowHarpoonQuest>(Game1.player);
-            if (Game1.player.CurrentTool?.QualifiedItemId == HarpoonToolQiid)
+            var borrowHarpoonQuest = (BorrowHarpoonQuest?)this.GetQuest();
+            if (!this.Mod.WatererQuestController.IsStarted)
             {
-                if (borrowHarpoonQuest is null)
+                if (Game1.random.NextDouble() < chanceOfHookingWaterer)
                 {
-                    // Shouldn't be possible, but if it happens...
-                    this.LogError($"BorrowHarpoon quest was not open when player used harpoon");
+                    this.Mod.BorrowHarpoonQuestController.StartQuest(Game1.player);
+                    return ItemRegistry.Create(TrashItemQualifiedId);
+                }
+                else if (borrowHarpoonQuest is not null && borrowHarpoonQuest.State == BorrowHarpoonQuestState.CatchTheBigOne && Game1.random.NextDouble() < .25) // prolly indicates the user goofed and is still using the regular rod
+                {
+                    Game1.addHUDMessage(new HUDMessage(L("Dang! Snapped a line on that waterer again!  Perhaps switching rods to Willy's Harpoon would help.")) { noIcon = true });
+                    return ItemRegistry.Create(TrashItemQualifiedId);
+                }
+                else
+                {
+                    chanceOfHookingWaterer *= 1.15F; // Reward determination.  1.15^10 (10 casts) is 4x the original chance.
+                    this.LogTrace($"Chance of hooking the starter for Waterer: {chanceOfHookingWaterer:P0}");
                     return null;
                 }
+            }
+            if (Game1.player.CurrentTool?.QualifiedItemId == HarpoonToolQiid)
+            {
+                borrowHarpoonQuest ??= (BorrowHarpoonQuest)this.JoinQuest();
 
-                if (Game1.random.NextDouble() < .3)
+                if (Game1.random.Next(3) == 0)
                 {
                     Game1.playSound("submarine_landing");
                     borrowHarpoonQuest.LandedTheWaterer();
@@ -189,22 +204,16 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     return ItemRegistry.Create(TrashItemQualifiedId);
                 }
             }
-            else // we're not fishing with the harpoon
+            else // we're not fishing with the harpoon but the quest is on
             {
-                if (borrowHarpoonQuest is null && Game1.random.NextDouble() < chanceOfHookingWaterer)
-                {
-                    this.Mod.BorrowHarpoonQuestController.StartQuest(Game1.player);
-                    return ItemRegistry.Create(TrashItemQualifiedId);
-                }
-                else if (borrowHarpoonQuest is not null && borrowHarpoonQuest.State == BorrowHarpoonQuestState.CatchTheBigOne && Game1.random.NextDouble() < .25) // prolly indicates the user goofed and is still using the regular rod
+                // prolly indicates the user goofed and is still using the regular rod rather than the harpoon
+                if (borrowHarpoonQuest is not null && borrowHarpoonQuest.State == BorrowHarpoonQuestState.CatchTheBigOne && Game1.random.NextDouble() < .25)
                 {
                     Game1.addHUDMessage(new HUDMessage(L("Dang! Snapped a line on that waterer again!  Perhaps switching rods to Willy's Harpoon would help.")) { noIcon = true });
                     return ItemRegistry.Create(TrashItemQualifiedId);
                 }
                 else
                 {
-                    chanceOfHookingWaterer *= 1.15F; // Reward determination.  1.15^10 (10 casts) is 4x the original chance.
-                    this.LogTrace($"Chance of hooking the starter for Waterer: {chanceOfHookingWaterer:P0}");
                     return null;
                 }
             }

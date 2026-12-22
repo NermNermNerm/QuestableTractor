@@ -26,7 +26,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.State = SeederQuestState.InstallPart;
         }
 
-        public override void CheckIfComplete(NPC n, Item? item)
+        protected override void CheckIfComplete(NPC n, Item? item)
         {
             bool isHoldingSeeder = item?.ItemId == ObjectIds.BustedSeeder;
             if (n.Name == "George" && isHoldingSeeder && this.State == SeederQuestState.GotPart)
@@ -56,7 +56,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             else if (n.Name == "Evelyn" && this.State == SeederQuestState.GetEvelynOnSide && Game1.player.getFriendshipHeartLevelForNPC("Evelyn") >= evelynWillingToHelpLevel)
             {
                 this.Spout(n, L("Ohhh...  I know George *could* repair that thing...  But he could also fail miserably, you see, it's not just his legs that have let him down.  Have you seen his hands, how they shake?  It's not so bad, but it really frustrates him.#$b#Oh deary, I'm old too...  I need time to think about this."));
-                Game1.player.mailForTomorrow.Add(MailKeys.EvelynPointsToAlex);
+                this.Controller.AddMail(MailKeys.EvelynPointsToAlex);
                 this.State = SeederQuestState.WaitForEvelyn;
             }
             else if (n.Name == "Evelyn" && isHoldingSeeder && this.State == SeederQuestState.GetEvelynOnSide && Game1.player.getFriendshipHeartLevelForNPC("Evelyn") < evelynWillingToHelpLevel)
@@ -126,7 +126,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        protected override void SetObjective()
+        public override void SetObjective()
         {
             switch (this.State)
             {

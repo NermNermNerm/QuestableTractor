@@ -18,14 +18,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
     public abstract class TractorPartQuestController<TQuestState> : BaseQuestController<TQuestState>
         where TQuestState : struct
     {
-#pragma warning disable IDE0052 // Remove unread private members -- This is here to ensure it lives as long as the surrounding class.  If this class wasn't permanent, we'd dispose it.
-        private readonly MasterPlayerModDataMonitor monitor;
-#pragma warning restore IDE0052 // Remove unread private members
-
-        protected TractorPartQuestController(ModEntry mod) : base(mod)
-        {
-            this.monitor = new MasterPlayerModDataMonitor(mod.Helper, this.ModDataKey, this.OnMasterPlayerQuestStatusChanged);
-        }
+        protected TractorPartQuestController(ModEntry mod) : base(mod) { }
 
         protected void AddPetFinder(double chance = .02)
         {
@@ -37,16 +30,16 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.Mod.UpdateTractorModConfig();
         }
 
-        public abstract string WorkingAttachmentPartId { get; }
+        protected abstract string WorkingAttachmentPartId { get; }
         public abstract string BrokenAttachmentPartId { get; }
 
-        protected sealed override BaseQuest CreateQuest() => this.CreatePartQuest();
+        public sealed override BaseQuest CreateQuest() => this.CreatePartQuest();
 
-        public new TractorPartQuest<TQuestState>? GetQuest(Farmer player) => (TractorPartQuest<TQuestState>?)base.GetQuest(player);
+        protected new TractorPartQuest<TQuestState>? GetQuest() => (TractorPartQuest<TQuestState>?)base.GetQuest();
 
         protected abstract TractorPartQuest<TQuestState> CreatePartQuest();
 
-        public virtual void AnnounceGotBrokenPart(Item brokenPart)
+        protected virtual void AnnounceGotBrokenPart(Item brokenPart)
         {
             Game1.player.holdUpItemThenMessage(brokenPart);
         }
@@ -82,7 +75,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 o.questItem.Value = true;
             }
 
-            // This is a callback from MonitorInventoryItem so Game1.player.IsMainPlayer must be true.
             if (this.IsStarted)
             {
                 this.LogWarning($"Player found a broken attachment, {brokenPart.ItemId}, when the quest was active?!");
@@ -90,26 +82,19 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
 
             this.AnnounceGotBrokenPart(brokenPart);
-            this.CreateQuestNew(Game1.player);
+            this.JoinQuest();
             this.MonitorInventoryForItem(this.WorkingAttachmentPartId, this.PlayerGotWorkingPart);
             this.StopMonitoringInventoryFor(this.BrokenAttachmentPartId);
         }
 
-        public void PlayerGotWorkingPart(Item workingPart)
+        private void PlayerGotWorkingPart(Item workingPart)
         {
             if (workingPart is StardewValley.Object o) // Should be true for all the things we scan for, but just in case...
             {
                 o.questItem.Value = true;
             }
 
-            // This is a callback from MonitorInventoryItem so Game1.player.IsMainPlayer must be true.
-            var quest = this.GetQuest(Game1.player);
-            if (quest is null)
-            {
-                this.LogWarning($"Player found a working attachment, {workingPart.ItemId}, when the quest was not active?!");
-                // consider recovering by creating the quest?
-                return;
-            }
+            var quest = (TractorPartQuest<TQuestState>)(this.GetQuest() ?? this.JoinQuest());
 
             quest.GotWorkingPart(workingPart);
             this.StopMonitoringInventoryFor(this.WorkingAttachmentPartId);
@@ -124,7 +109,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 return;
             }
 
-            var activeQuest = this.GetQuest(Game1.player);
+            var activeQuest = this.GetQuest();
             if (activeQuest is null)
             {
                 this.LogWarning($"An active quest for {this.GetType().Name} should exist, but doesn't?!");

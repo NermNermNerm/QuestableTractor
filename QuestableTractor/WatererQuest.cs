@@ -18,7 +18,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.questDescription = L("I found the watering attachment for the tractor, but it's in bad shape, I should ask around town.");
         }
 
-        public override void CheckIfComplete(NPC n, Item? item)
+        protected override void CheckIfComplete(NPC n, Item? item)
         {
             bool itemIsWaterer = item?.ItemId == ObjectIds.BustedWaterer;
             if ((itemIsWaterer || this.State == WatererQuestState.NoCluesYet) && new string[] { "Clint", "Pierre", "Abigail", "Pam", "Marnie", "Linus", "Gus", "George", "Caroline" }.Contains(n.Name))
@@ -79,7 +79,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        protected override void SetObjective()
+        public override void SetObjective()
         {
             switch (this.State)
             {

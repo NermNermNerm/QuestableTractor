@@ -36,9 +36,9 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         protected override string QuestCompleteMessage => L("Awesome!  You've now got a way to plant and fertilize crops with your tractor!#$b#HINT: To use it, equip seeds or fertilizers while on the tractor.");
 
-        protected override string ModDataKey => ModDataKeys.SeederQuestStatus;
+        public override string ModDataKey => ModDataKeys.SeederQuestStatus;
 
-        public override string WorkingAttachmentPartId => ObjectIds.WorkingSeeder;
+        protected override string WorkingAttachmentPartId => ObjectIds.WorkingSeeder;
 
         public override string BrokenAttachmentPartId => ObjectIds.BustedSeeder;
 
@@ -50,7 +50,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 && this.Mod.RestoreTractorQuestController.IsComplete
                 && !Game1.player.modData.ContainsKey(ModDataKeys.SeederQuestGeorgeSentMail))
             {
-                Game1.player.mailbox.Add(MailKeys.GeorgeSeederMail);
+                this.AddMail(MailKeys.GeorgeSeederMail);
                 Game1.player.modData[ModDataKeys.SeederQuestGeorgeSentMail] = I("sent");
             }
         }

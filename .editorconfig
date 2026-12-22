@@ -58,15 +58,6 @@ csharp_style_pattern_matching_over_as_with_null_check = true:suggestion
 csharp_style_conditional_delegate_call = true:suggestion
 csharp_prefer_simple_default_expression = true:suggestion
 
-# prefer method block bodies
-csharp_style_expression_bodied_methods = false:suggestion
-csharp_style_expression_bodied_constructors = false:suggestion
-
-# prefer property expression bodies
-csharp_style_expression_bodied_properties = true:suggestion
-csharp_style_expression_bodied_indexers = true:suggestion
-csharp_style_expression_bodied_accessors = true:suggestion
-
 # prefer inline out variables
 csharp_style_inlined_variable_declaration = true:warning
 
@@ -79,7 +70,7 @@ dotnet_naming_symbols.pascal_types.applicable_kinds=namespace, class, struct, in
 dotnet_naming_symbols.pascal_types.applicable_accessibilities=*
 dotnet_naming_rule.most_identifiers_should_be_pascal_case.symbols=pascal_types
 dotnet_naming_rule.most_identifiers_should_be_pascal_case.style=pascal_case_style
-dotnet_naming_rule.most_identifiers_should_be_pascal_case.severity=suggestion
+dotnet_naming_rule.most_identifiers_should_be_pascal_case.severity=none
 
 ##########
 ## Column guidelines

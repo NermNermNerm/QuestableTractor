@@ -3,7 +3,7 @@ using System.Linq;
 using StardewModdingAPI;
 using StardewValley;
 using System.Collections.Generic;
-
+using System.Diagnostics.CodeAnalysis;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -20,7 +20,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
     /// </remarks>
     public abstract class BaseQuestController : ISimpleLog
     {
-        private readonly Dictionary<string, Action<Item>> itemsToWatch = new();
+        private readonly Dictionary<string, Action<Item>> itemsToWatch = [];
         private bool isWatchingInventory;
 
         protected BaseQuestController(ModEntry mod)
@@ -28,17 +28,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.Mod = mod;
         }
 
-        public readonly static string QuestCompleteStateMagicWord = I("Complete");
+        public static readonly string QuestCompleteStateMagicWord = I("Complete");
 
         public ModEntry Mod { get; }
 
-        protected abstract string ModDataKey { get; }
+        public abstract string ModDataKey { get; }
 
         public bool IsStarted => this.OverallQuestState != OverallQuestState.NotStarted;
         public bool IsComplete => this.OverallQuestState == OverallQuestState.Completed;
-
-        public bool IsCompletedByMasterPlayer => this.GetOverallQuestState(Game1.MasterPlayer) == OverallQuestState.Completed;
-        public bool IsStartedByMasterPlayer => this.GetOverallQuestState(Game1.MasterPlayer) != OverallQuestState.NotStarted;
 
         public static void Spout(string message)
         {
@@ -62,7 +59,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        protected void EnsureItemIsInInventory(string itemId)
+        private void EnsureItemIsInInventory(string itemId)
         {
             string qiid = ItemRegistry.QualifyItemId(itemId)!;
             if (!Game1.player.Items.Any(i => i?.QualifiedItemId == qiid))
@@ -76,7 +73,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        protected void EnsureItemIsNotInInventory(string itemId)
+        private void EnsureItemIsNotInInventory(string itemId)
         {
             string qiid = ItemRegistry.QualifyItemId(itemId)!;
             while (Game1.player.Items.Any(i => i?.QualifiedItemId == qiid))
@@ -152,65 +149,40 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        public string? RawQuestState
+        [DisallowNull]
+        protected string? RawQuestState
         {
-            get => this.GetRawQuestState(Game1.player);
+            get
+            {
+                Game1.getFarm().modData.TryGetValue(this.ModDataKey, out string storedValue);
+                return storedValue;
+            }
             set
-            {
-                this.SetRawQuestState(Game1.player, value);
-            }
-        }
-
-
-        public string? GetRawQuestState(Farmer player)
-        {
-            player.modData.TryGetValue(this.ModDataKey, out string storedValue);
-            return storedValue;
-        }
-
-        public void SetRawQuestState(Farmer player, string? value)
-        {
-            if (player != Game1.MasterPlayer)
-            {
-                throw new NotImplementedException(I("QuestableTractorMod quests should only be playable by the main player"));
-            }
-
-            bool wasChanged;
-            if (value is null)
-            {
-                wasChanged = player.modData.Remove(this.ModDataKey);
-            }
-            else
-            {
-                player.modData.TryGetValue(this.ModDataKey, out string? oldValue);
-                player.modData[this.ModDataKey] = value;
-                wasChanged = (value != oldValue);
-            }
-
-            if (wasChanged)
             {
                 if (value is null)
                 {
-                    this.LogTrace($"Cleared {player.Name}'s ModData[{this.ModDataKey}]");
+                    throw new InvalidOperationException(I("RawQuestState should never be set to null"));
                 }
-                else
+
+                Game1.getFarm().modData.TryGetValue(this.ModDataKey, out string? oldValue);
+                Game1.getFarm().modData[this.ModDataKey] = value;
+                if (value != oldValue)
                 {
-                    this.LogTrace($"Set {player.Name}'s ModData[{this.ModDataKey}] to '{value}'");
+                    this.LogTrace($"ModData[{this.ModDataKey}] set to '{value}'");
                 }
-                this.OnStateChanged();
             }
         }
 
-        /// <summary>
-        ///  This method is called when the state changes and also when the game is loaded.
-        /// </summary>
-        protected virtual void OnStateChanged() { }
-
-        public OverallQuestState OverallQuestState => this.GetOverallQuestState(Game1.player);
-
-        public OverallQuestState GetOverallQuestState(Farmer player)
+        public void SetQuestComplete()
         {
-            string? state = this.GetRawQuestState(player);
+            this.RawQuestState = QuestCompleteStateMagicWord;
+        }
+
+        public OverallQuestState OverallQuestState => this.GetOverallQuestState();
+
+        private OverallQuestState GetOverallQuestState()
+        {
+            string? state = this.RawQuestState;
             if (state is null)
                 return OverallQuestState.NotStarted;
             else if (state == QuestCompleteStateMagicWord)
@@ -236,22 +208,88 @@ namespace NermNermNerm.Stardew.QuestableTractor
         ///   Perhaps it should also take the role of ensuring that the state is actually valid
         ///   and correcting it if not.
         /// </remarks>
-        protected abstract BaseQuest CreateQuest();
+        public abstract BaseQuest CreateQuest();
 
         protected abstract string InitialQuestState { get; }
 
         /// <summary>
-        ///   Creates a new instance of the Quest object, assuming the State empty.
+        ///   Makes the current player join the quest, in whatever state it's currently in.
         /// </summary>
-        public void CreateQuestNew(Farmer player)
+        public BaseQuest JoinQuest()
         {
-            this.RawQuestState = this.InitialQuestState;
+            this.RawQuestState ??= this.InitialQuestState;
+
             var quest = this.CreateQuest();
+            quest.SetObjective();
+            this.Mod.QuestControllers.AddQuestToPlayersLog(this, quest.RealQuest);
             quest.SetDisplayAsNew();
-            FakeQuest.AddToQuestLog(player, quest);
+            return quest;
         }
 
-        public BaseQuest? GetQuest(Farmer player) => FakeQuest.GetFakeQuestByController(player, this);
+        /// <summary>
+        ///   Gets a BaseQuest object for this quest if the player is on it, else it returns null.
+        /// </summary>
+        protected BaseQuest? GetQuest()
+        {
+            return (this.Mod.QuestControllers.GetQuest(this) is null ? null : this.CreateQuest());
+        }
+
+        public bool IsOnQuest()
+        {
+            return this.GetQuest() is not null;
+        }
+
+
+        /// <summary>
+        ///   Called when another player does something that changes the quest state.  The player
+        ///   may or may not be on the quest in question.
+        /// </summary>
+        public void HandleStateChanged()
+        {
+            var quest = this.GetQuest();
+            if (quest is null)
+            {
+                return;
+            }
+
+            if (this.RawQuestState == QuestCompleteStateMagicWord)
+            {
+                this.Mod.QuestControllers.RemoveQuest(this);
+            }
+            else
+            {
+                quest.SetObjective();
+            }
+        }
+
+        /// <summary>
+        ///  This method is called when the state changes and also when the game is loaded.
+        /// </summary>
+        protected virtual void OnStateChanged() { }
+
+        /// <summary>
+        ///   Adds the mail key for the proper player
+        /// </summary>
+        /// <param name="mailKey"></param>
+        public void AddMail(string mailKey)
+        {
+            Farmer? player;
+            // TODO: Look for preferred target mod data.
+            if (this.Mod.QuestControllers.IsOnQuest(Game1.MasterPlayer, this))
+            {
+                player = Game1.MasterPlayer;
+            }
+            else
+            {
+                player = Game1.getOnlineFarmers().FirstOrDefault(f => this.Mod.QuestControllers.IsOnQuest(f, this)) ?? Game1.MasterPlayer;
+            }
+            player.mailForTomorrow.Add(MailKeys.LinusFoundShoes);
+        }
+
+        protected void SetThisPlayerAsPreferredMailTarget()
+        {
+            // TODO: Set up this player as the one who should get the mail
+        }
 
         /// <summary>
         ///   Called once at the start of every day when the quest is not started.
@@ -270,32 +308,28 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// </remarks>
         protected virtual void OnDayStartedQuestInProgress() { }
 
-        public void OnDayStarted()
+        public void HandleDayStarted()
         {
             // The promise is that we call this when the state changes and on initial load...  But right now
             // we haven't hooked into that event and, in any case, OnStateChange shouldn't suffer from being
             // called more frequently than needed, so here it is.
             this.OnStateChanged();
 
-            switch (this.OverallQuestState)
+            if (Game1.player == Game1.MasterPlayer)
             {
-                case OverallQuestState.NotStarted:
-                    this.OnDayStartedQuestNotStarted();
-                    break;
-                case OverallQuestState.InProgress:
-                    this.OnDayStartedQuestInProgress();
-                    break;
-                case OverallQuestState.Completed:
-                    // We don't have any quests that could use an on-complete event...
-                    break;
-            }
-
-            // Re-test the state beause it might have completed overnight
-            if (Game1.IsMasterGame && this.OverallQuestState == OverallQuestState.InProgress)
-            {
-                var newQuest = this.CreateQuest();
-                newQuest.MarkAsViewed();
-                FakeQuest.AddToQuestLog(Game1.player, newQuest);
+                switch (this.OverallQuestState)
+                {
+                    case OverallQuestState.NotStarted:
+                        this.OnDayStartedQuestNotStarted();
+                        break;
+                    case OverallQuestState.InProgress:
+                        this.OnDayStartedQuestInProgress();
+                        break;
+                    default:
+                    case OverallQuestState.Completed:
+                        // We don't have any quests that could use an on-complete event...
+                        break;
+                }
             }
         }
     }
@@ -304,22 +338,19 @@ namespace NermNermNerm.Stardew.QuestableTractor
         : BaseQuestController
         where TQuestState : struct
     {
-        public BaseQuestController(ModEntry mod) : base(mod) { }
+        protected BaseQuestController(ModEntry mod) : base(mod) { }
 
         protected override string InitialQuestState => default(TQuestState).ToString()!;
 
         public TQuestState State
         {
-            get => this.GetState(Game1.player);
-            set
-            {
-                this.RawQuestState = value.ToString();
-            }
+            get => this.GetState();
+            set { this.RawQuestState = value.ToString()!; }
         }
 
-        public TQuestState GetState(Farmer player)
+        public TQuestState GetState()
         {
-            string? rawState = this.GetRawQuestState(player);
+            string? rawState = this.RawQuestState;
             if (rawState == null)
             {
                 throw new InvalidOperationException(I("State should not be queried when the quest isn't started"));

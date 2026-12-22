@@ -5,7 +5,6 @@ using StardewValley.TerrainFeatures;
 
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
-
 namespace NermNermNerm.Stardew.QuestableTractor
 {
     internal class LoaderQuestController
@@ -17,8 +16,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
         }
 
         protected override string QuestCompleteMessage => L("Sweet!  You've now got a front-end loader attachment for your tractor to clear out debris!#$b#HINT: To use it, equip the pick or the axe while on the tractor.");
-        protected override string ModDataKey => ModDataKeys.LoaderQuestStatus;
-        public override string WorkingAttachmentPartId => ObjectIds.WorkingLoader;
+        public override string ModDataKey => ModDataKeys.LoaderQuestStatus;
+        protected override string WorkingAttachmentPartId => ObjectIds.WorkingLoader;
         public override string BrokenAttachmentPartId => ObjectIds.BustedLoader;
         public override string HintTopicConversationKey => ConversationKeys.LoaderNotFound;
 
@@ -50,7 +49,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 case LoaderQuestState.LinusSniffing3:
                     return LoaderQuestState.LinusSniffing4;
                 case LoaderQuestState.LinusSniffing4:
-                    Game1.player.mailForTomorrow.Add(MailKeys.LinusFoundShoes);
+                    this.AddMail(MailKeys.LinusFoundShoes);
                     return LoaderQuestState.LinusSniffing5;
                 case LoaderQuestState.WaitForClint1:
                     return LoaderQuestState.WaitForClint2;
@@ -65,7 +64,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             base.OnStateChanged();
 
-            if (this.OverallQuestState == OverallQuestState.InProgress && this.State >= LoaderQuestState.FindSomeShoes && this.State < LoaderQuestState.GiveShoesToClint)
+            if (this.OverallQuestState == OverallQuestState.InProgress && this.State is >= LoaderQuestState.FindSomeShoes and < LoaderQuestState.GiveShoesToClint)
             {
                 this.MonitorInventoryForItem(ObjectIds.AlexesOldShoe, this.OnPlayerGotOldShoes);
                 this.MonitorInventoryForItem(ObjectIds.DisguisedShoe, this.OnPlayerGotDisguisedShoes);
@@ -79,32 +78,27 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         private void OnPlayerGotOldShoes(Item oldShoes)
         {
-            //  MonitorInventoryForItem guarantees Game1.player.IsMainPlayer
-            var quest = FakeQuest.GetFakeQuestByType<LoaderQuest>(Game1.player);
-            if (quest is null)
+            if (this.IsComplete)
             {
                 this.LogWarning($"Player found {oldShoes.ItemId} when the Loader quest was not active");
+                return;
             }
-            else
-            {
-                quest.OnPlayerGotOldShoes(oldShoes);
-            }
-        }
 
-        protected new LoaderQuest? GetQuest(Farmer player) => (LoaderQuest?)base.GetQuest(player);
+            var quest = (LoaderQuest)(this.GetQuest() ?? this.JoinQuest());
+            quest.OnPlayerGotOldShoes(oldShoes);
+        }
 
         private void OnPlayerGotDisguisedShoes(Item dyedShoes)
         {
             this.StopMonitoringInventoryFor(ObjectIds.DisguisedShoe);
-            var quest = this.GetQuest(Game1.player);
-            if (quest is null)
+            if (this.IsComplete)
             {
-                this.LogWarning($"Player found {dyedShoes.ItemId}, when the quest was not active");
+                this.LogWarning($"Player found {dyedShoes.ItemId} when the Loader quest was not active");
+                return;
             }
-            else
-            {
-                quest.OnPlayerGotDisguisedShoes(dyedShoes);
-            }
+
+            var quest = (LoaderQuest)(this.GetQuest() ?? this.JoinQuest());
+            quest.OnPlayerGotDisguisedShoes(dyedShoes);
         }
 
         protected override void HideStarterItemIfNeeded()
