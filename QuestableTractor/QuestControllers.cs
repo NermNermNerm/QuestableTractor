@@ -32,11 +32,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
             this.mod = mod;
             this.controllers = new List<BaseQuestController>(controllers);
-
-            if (!this.controllers.All(c => c.IsComplete))
-            {
-                this.mod.Helper.Events.GameLoop.OneSecondUpdateTicked += this.GameLoop_OneSecondUpdateTicked;
-            }
+            this.mod.Helper.Events.GameLoop.OneSecondUpdateTicked += this.GameLoop_OneSecondUpdateTicked;
         }
 
         public void HandleSaveLoaded()
@@ -68,12 +64,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         private void FarmModDataOnOnValueTargetUpdated(string key, string oldTargetValue, string newTargetValue)
         {
-            foreach (var controller in this.controllers)
+            this.LogWarning($"FarmModDataOnOnValueTargetUpdated('{key}', '{oldTargetValue}', '{newTargetValue}')");
+            var controller = this.controllers.FirstOrDefault(c => c.ModDataKey == key);
+            if (controller is not null)
             {
-                if (key == controller.ModDataKey)
-                {
-                    controller.HandleStateChanged();
-                }
+                controller.HandleStateChanged();
             }
         }
 

@@ -30,7 +30,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
         private Texture2D? texture;
         public const string DerelictTractorPetFinderId = "QuestableTractor.DerelictTractor";
 
-        private DerelictTractorTerrainFeature()
+        // ReSharper disable once MemberCanBePrivate.Global  <-- Needs to be public for serialization.
+        public DerelictTractorTerrainFeature()
             : base(needsTick: false)
         {
         }

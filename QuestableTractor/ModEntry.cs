@@ -100,7 +100,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.UpdateTractorModConfig();
             BaseQuest.ClearOldNews();
 
-
             this.QuestControllers.HandleSaveLoaded();
         }
 
