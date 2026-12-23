@@ -19,7 +19,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             if (oldState == SeederQuestState.WaitForAlexDay1)
             {
-                Game1.player.mailForTomorrow.Add(MailKeys.AlexThankYouMail);
+                this.AddMailForTomorrow(MailKeys.AlexThankYouMail);
             }
 
             return oldState switch
@@ -50,7 +50,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 && this.Mod.RestoreTractorQuestController.IsComplete
                 && !Game1.player.modData.ContainsKey(ModDataKeys.SeederQuestGeorgeSentMail))
             {
-                this.AddMail(MailKeys.GeorgeSeederMail);
+                this.AddMailForTomorrow(MailKeys.GeorgeSeederMail);
                 Game1.player.modData[ModDataKeys.SeederQuestGeorgeSentMail] = I("sent");
             }
         }

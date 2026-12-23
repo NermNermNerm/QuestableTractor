@@ -153,6 +153,10 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         public void WriteToLog(string message, LogLevel level, bool isOnceOnly)
         {
+            #if DEBUG
+            level = level == LogLevel.Trace ? LogLevel.Debug : level;
+            #endif
+
             if (isOnceOnly)
             {
                 this.Monitor.LogOnce(message, level);

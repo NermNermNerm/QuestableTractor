@@ -61,10 +61,10 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 case RestorationState.WaitingForMailFromRobinDay1:
                     newState = RestorationState.WaitingForMailFromRobinDay2;
+                    this.AddMailForTomorrow(MailKeys.BuildTheGarage);
                     break;
                 case RestorationState.WaitingForMailFromRobinDay2:
                     newState = RestorationState.BuildTractorGarage;
-                    this.AddMail(MailKeys.BuildTheGarage);
                     break;
                 case RestorationState.BuildTractorGarage:
                     var garage = this.GetGarage();
@@ -77,7 +77,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     newState = RestorationState.WaitingForSebastianDay2;
                     break;
                 case RestorationState.WaitingForSebastianDay2:
-                    this.AddMail(MailKeys.FixTheEngine);
+                    this.AddMailForTomorrow(MailKeys.FixTheEngine);
                     newState = RestorationState.TalkToWizard;
                     break;
                 case RestorationState.BringStuffToForest:
@@ -87,7 +87,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     }
                     break;
                 case RestorationState.WaitForEngineInstall:
-                    this.AddMail(MailKeys.TractorDoneMail);
+                    this.AddMailForTomorrow(MailKeys.TractorDoneMail);
                     newState = RestorationState.Complete;
                     break;
             }
@@ -101,6 +101,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 return;
             }
+            this.LogTrace($"In OnStateChanged - state={this.State}");
 
             // Doing these invalidations here rather than when the state is set is kindof roundabout,
             // but at least in the case of AdvanceStateForDayPassing, that doesn't work because when

@@ -56,7 +56,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             else if (n.Name == "Evelyn" && this.State == SeederQuestState.GetEvelynOnSide && Game1.player.getFriendshipHeartLevelForNPC("Evelyn") >= evelynWillingToHelpLevel)
             {
                 this.Spout(n, L("Ohhh...  I know George *could* repair that thing...  But he could also fail miserably, you see, it's not just his legs that have let him down.  Have you seen his hands, how they shake?  It's not so bad, but it really frustrates him.#$b#Oh deary, I'm old too...  I need time to think about this."));
-                this.Controller.AddMail(MailKeys.EvelynPointsToAlex);
+                this.Controller.AddMailForTomorrow(MailKeys.EvelynPointsToAlex);
                 this.State = SeederQuestState.WaitForEvelyn;
             }
             else if (n.Name == "Evelyn" && isHoldingSeeder && this.State == SeederQuestState.GetEvelynOnSide && Game1.player.getFriendshipHeartLevelForNPC("Evelyn") < evelynWillingToHelpLevel)
@@ -88,7 +88,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 this.Spout(n, L("Hah.  Alex does more with his hands than just play Gridball.$3#$b#Tell me everything. every. little. detail.$7#$b#Ah...  I see...#$b#I'll take care of this for you.  Just give me a day or two.  I'll let you know.$2#$b#*Sigh*  Confidence is so very attractive in a man.$7"));
                 this.State = SeederQuestState.WaitForHaleyDay1;
-                Game1.player.mailForTomorrow.Add(MailKeys.HaleysWorkIsDone);
+                this.Controller.AddMailForTomorrow(MailKeys.HaleysWorkIsDone);
             }
             else if (n.Name == "Alex" && this.State == SeederQuestState.TalkToAlex2)
             {

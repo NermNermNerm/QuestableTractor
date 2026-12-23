@@ -178,7 +178,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 farmModData.TryGetValue(controller.ModDataKey, out string? newValue);
                 if (oldValue != newValue)
                 {
-                    this.LogWarning($"FarmModData for '{controller.ModDataKey}' changed: '{oldValue}'=>'{newValue}')");
+                    farmModData.TryGetValue(controller.LastTouchedModDataKey, out string? byWhom);
+                    this.LogWarning($"FarmModData for '{controller.ModDataKey}' changed: '{oldValue}'=>'{newValue}' by '{byWhom}')");
                     controller.HandleStateChanged();
                     this.lastRecordedState[controller.ModDataKey] = newValue;
                 }

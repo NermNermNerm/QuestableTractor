@@ -37,7 +37,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             if (oldState == WatererQuestState.WaitForMaruDay1)
             {
-                Game1.player.mailForTomorrow.Add(MailKeys.WatererRepaired);
+                this.AddMailForTomorrow(MailKeys.WatererRepaired);
                 return WatererQuestState.WaitForMaruDay2;
             }
             else

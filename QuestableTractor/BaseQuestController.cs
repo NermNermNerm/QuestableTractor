@@ -4,6 +4,7 @@ using StardewModdingAPI;
 using StardewValley;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.Xna.Framework;
 using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
@@ -34,6 +35,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
         public ModEntry Mod { get; }
 
         public abstract string ModDataKey { get; }
+
+        public string LastTouchedModDataKey => this.ModDataKey + "_lastTouchedBy";
 
         public bool IsStarted => this.OverallQuestState != OverallQuestState.NotStarted;
         public bool IsComplete => this.OverallQuestState == OverallQuestState.Completed;
@@ -167,9 +170,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
                 Game1.getFarm().modData.TryGetValue(this.ModDataKey, out string? oldValue);
                 Game1.getFarm().modData[this.ModDataKey] = value;
-                if (value != oldValue)
+                this.LogTrace($"Farm.ModData[{this.ModDataKey}] set to '{value}'");
+                if (value != oldValue && Game1.timeOfDay != 600) // If it's 6AM, that's OnDayStart event talking
                 {
-                    this.LogTrace($"ModData[{this.ModDataKey}] set to '{value}'");
+                    Game1.getFarm().modData[this.LastTouchedModDataKey] = Game1.player.Name;
+                    this.LogTrace($"Farm.ModData[{this.LastTouchedModDataKey}] set to '{Game1.player.Name}'");
                 }
             }
         }
@@ -189,8 +194,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         /// <summary>
         ///   This is a hacky way to deal with quest completion until something more clever can be thought up.
-        ///   Right now this gets called in the 1-second-tick callback.  It returns true if the item resulted
-        ///   in quest completion and the tractor config should be rebuilt.
+        ///   Right now this gets called in the 1-second-tick callback.
         /// </summary>
         public virtual void PlayerIsInGarage(Item itemInHand) {}
 
@@ -245,6 +249,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// </summary>
         public void HandleStateChanged()
         {
+            this.OnStateChanged();
             var quest = this.GetQuest();
             if (quest is null)
             {
@@ -270,11 +275,19 @@ namespace NermNermNerm.Stardew.QuestableTractor
         ///   Adds the mail key for the proper player
         /// </summary>
         /// <param name="mailKey"></param>
-        public void AddMail(string mailKey)
+        public void AddMailForTomorrow(string mailKey)
         {
-            Farmer? player;
-            // TODO: Look for preferred target mod data.
-            if (this.Mod.QuestControllers.IsOnQuest(Game1.MasterPlayer, this))
+            Farmer? player = null;
+            if (Game1.getFarm().modData.TryGetValue(this.LastTouchedModDataKey, out string? lastActivePlayer))
+            {
+                player = Game1.getOnlineFarmers().FirstOrDefault(f => f.Name == lastActivePlayer);
+            }
+
+            if (player is not null)
+            {
+                // We've got our target.
+            }
+            else if (this.Mod.QuestControllers.IsOnQuest(Game1.MasterPlayer, this))
             {
                 player = Game1.MasterPlayer;
             }
@@ -282,12 +295,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 player = Game1.getOnlineFarmers().FirstOrDefault(f => this.Mod.QuestControllers.IsOnQuest(f, this)) ?? Game1.MasterPlayer;
             }
-            player.mailForTomorrow.Add(MailKeys.LinusFoundShoes);
-        }
-
-        protected void SetThisPlayerAsPreferredMailTarget()
-        {
-            // TODO: Set up this player as the one who should get the mail
+            player.mailForTomorrow.Add(mailKey);
         }
 
         /// <summary>

@@ -50,7 +50,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 case LoaderQuestState.LinusSniffing3:
                     return LoaderQuestState.LinusSniffing4;
                 case LoaderQuestState.LinusSniffing4:
-                    this.AddMail(MailKeys.LinusFoundShoes);
+                    this.AddMailForTomorrow(MailKeys.LinusFoundShoes);
                     return LoaderQuestState.LinusSniffing5;
                 case LoaderQuestState.WaitForClint1:
                     return LoaderQuestState.WaitForClint2;
