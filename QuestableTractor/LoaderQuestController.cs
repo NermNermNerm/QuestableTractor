@@ -1,6 +1,7 @@
 using System.Linq;
 using StardewValley;
 using StardewValley.GameData.GarbageCans;
+using StardewValley.Quests;
 using StardewValley.TerrainFeatures;
 
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
@@ -21,9 +22,9 @@ namespace NermNermNerm.Stardew.QuestableTractor
         public override string BrokenAttachmentPartId => ObjectIds.BustedLoader;
         public override string HintTopicConversationKey => ConversationKeys.LoaderNotFound;
 
-        protected override LoaderQuest CreatePartQuest()
+        protected override LoaderQuest CreatePartQuest(Quest realQuest)
         {
-            return new LoaderQuest(this);
+            return new LoaderQuest(this, realQuest);
         }
 
         public override void Fix()

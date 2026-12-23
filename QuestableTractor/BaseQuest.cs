@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using HarmonyLib;
 using StardewValley;
 using StardewValley.Quests;
 
@@ -24,14 +23,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// </summary>
         private bool isHeldItemRelatedToQuest;
 
-        private readonly Quest realQuest = new Quest();
+        private readonly Quest realQuest;
 
         public Quest RealQuest => this.realQuest;
 
-        protected BaseQuest(BaseQuestController controller)
+        protected BaseQuest(BaseQuestController controller, Quest realQuest)
         {
             this.Controller = controller;
-            this.SetObjective();
+            this.realQuest = realQuest;
         }
 
         /// <summary>
@@ -42,7 +41,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             oldNews.Clear();
         }
 
-        public BaseQuestController Controller { get; }
+        protected BaseQuestController Controller { get; }
 
         /// <summary>
         ///  Called on either actual or possible interaction with an NPC that could have bearing on a quest.
@@ -181,14 +180,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
     public abstract class BaseQuest<TState> : BaseQuest
         where TState : struct
     {
-        public BaseQuest(BaseQuestController<TState> controller) : base(controller) { }
+        protected BaseQuest(BaseQuestController<TState> controller, Quest realQuest) : base(controller, realQuest) { }
 
-        public new BaseQuestController<TState> Controller => (BaseQuestController<TState>)base.Controller;
+        protected new BaseQuestController<TState> Controller => (BaseQuestController<TState>)base.Controller;
 
         public TState State
         {
             get => this.Controller.State;
-            set
+            protected set
             {
                 if (!this.State.Equals(value))
                 {

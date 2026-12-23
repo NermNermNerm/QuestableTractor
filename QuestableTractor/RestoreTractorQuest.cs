@@ -1,6 +1,6 @@
 using System.Linq;
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -10,8 +10,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
     {
         private bool hasDoneStatusCheckToday = false;
 
-        public RestoreTractorQuest()
-            : base(ModEntry.Instance.RestoreTractorQuestController)
+        public RestoreTractorQuest(Quest realQuest)
+            : base(ModEntry.Instance.RestoreTractorQuestController, realQuest)
         {
             this.questTitle = L("Investigate the tractor");
             this.questDescription = L("There's a rusty old tractor in the fields; it sure would be nice if it could be restored.  Perhaps the townspeople can help.");

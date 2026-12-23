@@ -1,7 +1,7 @@
 using System.Linq;
 using Microsoft.Xna.Framework;
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -14,8 +14,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
     {
         private static readonly Vector2 placeInMineForShoes = new Vector2(48, 8);
 
-        public LoaderQuest(LoaderQuestController controller)
-            : base(controller)
+        public LoaderQuest(LoaderQuestController controller, Quest realQuest)
+            : base(controller, realQuest)
         {
             this.questTitle = L("Fix the loader");
             this.questDescription = L("I found the front end loader attachment for the tractor, but it's all bent up and rusted through in spots.");

@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -11,8 +11,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
     {
         private const int goldBarCount = 10;
 
-        public WatererQuest(WatererQuestController controller)
-            : base(controller)
+        public WatererQuest(WatererQuestController controller, Quest realQuest)
+            : base(controller, realQuest)
         {
             this.questTitle = L("Fix the waterer");
             this.questDescription = L("I found the watering attachment for the tractor, but it's in bad shape, I should ask around town.");

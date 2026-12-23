@@ -1,3 +1,4 @@
+using StardewValley.Quests;
 using StardewValley.TerrainFeatures;
 
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
@@ -22,7 +23,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.EnsureInventory(ObjectIds.ScythePart2, this.OverallQuestState == OverallQuestState.InProgress && this.State is { Progress: < ScytheQuestStateProgress.InstallPart, JasPartGot: true });
         }
 
-        protected override ScytheQuest CreatePartQuest() => new ScytheQuest(this);
+        protected override ScytheQuest CreatePartQuest(Quest realQuest) => new ScytheQuest(this, realQuest);
         protected override string WorkingAttachmentPartId => ObjectIds.WorkingScythe;
         public override string BrokenAttachmentPartId => ObjectIds.BustedScythe;
         public override string HintTopicConversationKey => ConversationKeys.ScytheNotFound;

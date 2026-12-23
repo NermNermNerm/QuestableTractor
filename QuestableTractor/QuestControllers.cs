@@ -19,6 +19,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         private readonly ModEntry mod;
         private const string QuestControllerModDataKey = "QuestableTractorMod.Controller";
         private bool hasHarmonyPatchBeenInstalled = false;
+        private Dictionary<string, string> lastRecordedState = [];
 
         private static QuestControllers? instance = null;
 
@@ -55,23 +56,19 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 this.EnsureHarmonyPatchInstalled();
             }
 
-            // For our quests, we don't care about ValueAdded, because that just means some other
-            //   player started a quest line that this player is not on.
-            // ValueRemoved doesn't matter because there's no code that deletes the entry - the final
-            //   state is "Complete" and it stays there.
-            Game1.getFarm().modData.OnValueTargetUpdated += this.FarmModDataOnOnValueTargetUpdated;
-        }
-
-        private void FarmModDataOnOnValueTargetUpdated(string key, string oldTargetValue, string newTargetValue)
-        {
-            this.LogWarning($"FarmModDataOnOnValueTargetUpdated('{key}', '{oldTargetValue}', '{newTargetValue}')");
-            var controller = this.controllers.FirstOrDefault(c => c.ModDataKey == key);
-            if (controller is not null)
+            // TODO: Figure out if OnValueTargetUpdated *REALLY* doesn't work.  (It might have been
+            //   actually working and the setObjective bug occluded it.)
+            // Game1.getFarm().modData.OnValueTargetUpdated += ... was tried, but it didn't reliably
+            // occur after modData was changed.  So we're doing some low-budget shenanigans in OneSecondTicked
+            // to simulate the effect.
+            this.lastRecordedState.Clear();
+            var farmModData = Game1.getFarm().modData;
+            foreach (var controller in this.controllers)
             {
-                controller.HandleStateChanged();
+                farmModData.TryGetValue(controller.ModDataKey, out string? currentValue);
+                this.lastRecordedState[controller.ModDataKey] = currentValue;
             }
         }
-
 
         private void MigrateQuestDataFrom2_0()
         {
@@ -173,6 +170,19 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     }
                 }
             }
+
+            var farmModData = Game1.getFarm().modData;
+            foreach (var controller in this.controllers)
+            {
+                this.lastRecordedState.TryGetValue(controller.ModDataKey, out string? oldValue);
+                farmModData.TryGetValue(controller.ModDataKey, out string? newValue);
+                if (oldValue != newValue)
+                {
+                    this.LogWarning($"FarmModData for '{controller.ModDataKey}' changed: '{oldValue}'=>'{newValue}')");
+                    controller.HandleStateChanged();
+                    this.lastRecordedState[controller.ModDataKey] = newValue;
+                }
+            }
         }
 
         private void EnsureHarmonyPatchInstalled()
@@ -208,7 +218,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 return true;
             }
 
-            var modQuest = controller.CreateQuest();
+            var modQuest = controller.CreateQuest(__instance);
             __result = modQuest.checkIfComplete(npc, null, probe);
             return false;
         }
@@ -227,7 +237,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 return true;
             }
 
-            var modQuest = controller.CreateQuest();
+            var modQuest = controller.CreateQuest(__instance);
             __result = modQuest.checkIfComplete(npc, item, probe);
             return false;
         }

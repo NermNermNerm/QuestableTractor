@@ -4,6 +4,7 @@ using StardewModdingAPI;
 using StardewValley;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -173,11 +174,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        public void SetQuestComplete()
-        {
-            this.RawQuestState = QuestCompleteStateMagicWord;
-        }
-
         public OverallQuestState OverallQuestState => this.GetOverallQuestState();
 
         private OverallQuestState GetOverallQuestState()
@@ -204,11 +200,12 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// <summary>
         ///   Creates a new instance of the Quest object, assuming the State is correct.
         /// </summary>
+        /// <param name="realQuest"></param>
         /// <remarks>
         ///   Perhaps it should also take the role of ensuring that the state is actually valid
         ///   and correcting it if not.
         /// </remarks>
-        public abstract BaseQuest CreateQuest();
+        public abstract BaseQuest CreateQuest(Quest realQuest);
 
         protected abstract string InitialQuestState { get; }
 
@@ -219,9 +216,10 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             this.RawQuestState ??= this.InitialQuestState;
 
-            var quest = this.CreateQuest();
+            var realQuest = new Quest();
+            var quest = this.CreateQuest(realQuest);
             quest.SetObjective();
-            this.Mod.QuestControllers.AddQuestToPlayersLog(this, quest.RealQuest);
+            this.Mod.QuestControllers.AddQuestToPlayersLog(this, realQuest);
             quest.SetDisplayAsNew();
             return quest;
         }
@@ -231,7 +229,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// </summary>
         protected BaseQuest? GetQuest()
         {
-            return (this.Mod.QuestControllers.GetQuest(this) is null ? null : this.CreateQuest());
+            var realQuest = this.Mod.QuestControllers.GetQuest(this);
+            return realQuest is null ? null : this.CreateQuest(realQuest);
         }
 
         public bool IsOnQuest()

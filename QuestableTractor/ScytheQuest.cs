@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -14,8 +14,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
         private static readonly HashSet<string> ShinyItems =
             ["(O)80", "(O)82", "(O)68", "(O)66", "(O)60", "(O)62", "(O)70" /* jade */];
 
-        internal ScytheQuest(ScytheQuestController controller)
-            : base(controller)
+        internal ScytheQuest(ScytheQuestController controller, Quest realQuest)
+            : base(controller, realQuest)
         {
             this.questTitle = L("Fix the harvester");
             this.questDescription = L("I found the harvester attachment for the tractor, but won't work like it is now.  I should ask around town about it.");

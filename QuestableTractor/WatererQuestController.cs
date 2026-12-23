@@ -1,5 +1,5 @@
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -15,7 +15,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.EnsureInventory(ObjectIds.WorkingWaterer, this.OverallQuestState == OverallQuestState.InProgress && this.State == WatererQuestState.InstallPart);
         }
 
-        protected override WatererQuest CreatePartQuest() => new WatererQuest(this);
+        protected override WatererQuest CreatePartQuest(Quest realQuest) => new WatererQuest(this, realQuest);
 
         protected override string QuestCompleteMessage => L("Awesome!  You've now got a way to water your crops with your tractor!#$b#HINT: To use it, equip the watering can while on the tractor.");
 

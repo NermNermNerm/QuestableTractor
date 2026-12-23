@@ -1,6 +1,7 @@
 using System.Linq;
 using Microsoft.Xna.Framework;
 using StardewValley;
+using StardewValley.Quests;
 using StardewValley.TerrainFeatures;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -33,11 +34,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
         protected abstract string WorkingAttachmentPartId { get; }
         public abstract string BrokenAttachmentPartId { get; }
 
-        public sealed override BaseQuest CreateQuest() => this.CreatePartQuest();
+        public sealed override BaseQuest CreateQuest(Quest realQuest) => this.CreatePartQuest(realQuest);
 
         protected new TractorPartQuest<TQuestState>? GetQuest() => (TractorPartQuest<TQuestState>?)base.GetQuest();
 
-        protected abstract TractorPartQuest<TQuestState> CreatePartQuest();
+        protected abstract TractorPartQuest<TQuestState> CreatePartQuest(Quest realQuest);
 
         protected virtual void AnnounceGotBrokenPart(Item brokenPart)
         {

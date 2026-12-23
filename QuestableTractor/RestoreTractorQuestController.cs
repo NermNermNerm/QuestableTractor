@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.Objects;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -116,7 +116,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        public override BaseQuest CreateQuest() => new RestoreTractorQuest();
+        public override BaseQuest CreateQuest(Quest realQuest) => new RestoreTractorQuest(realQuest);
 
         protected override void OnDayStartedQuestNotStarted()
         {

@@ -1,5 +1,5 @@
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -7,8 +7,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
     internal partial class BorrowHarpoonQuest
         : BaseQuest<BorrowHarpoonQuestState>
     {
-        public BorrowHarpoonQuest(BorrowHarpoonQuestController controller)
-            : base(controller)
+        public BorrowHarpoonQuest(BorrowHarpoonQuestController controller, Quest realQuest)
+            : base(controller, realQuest)
         {
             this.questTitle = L("We need a bigger pole");
             this.questDescription = L("There's something big down at the bottom of the farm pond.  Maybe Willy can loan me something to help get it out.");

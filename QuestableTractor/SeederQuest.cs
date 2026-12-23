@@ -1,6 +1,6 @@
 using System.Linq;
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -14,8 +14,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         private const int ironBarCount = 10;
 
-        public SeederQuest(SeederQuestController controller)
-            : base(controller)
+        public SeederQuest(SeederQuestController controller, Quest realQuest)
+            : base(controller, realQuest)
         {
             this.questTitle = L("Fix the seeder");
             this.questDescription = L("Turns out George had the seeder attachment, maybe he can be talked into fixing it.");

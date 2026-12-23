@@ -3,6 +3,7 @@ using System.Diagnostics;
 using HarmonyLib;
 using StardewValley;
 using StardewValley.GameData.Tools;
+using StardewValley.Quests;
 using StardewValley.Tools;
 
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
@@ -27,7 +28,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         protected override BorrowHarpoonQuestState AdvanceStateForDayPassing(BorrowHarpoonQuestState oldState) => oldState;
 
-        public override BaseQuest CreateQuest() => new BorrowHarpoonQuest(this);
+        public override BaseQuest CreateQuest(Quest realQuest) => new BorrowHarpoonQuest(this, realQuest);
 
         private void StartQuest(Farmer player)
         {

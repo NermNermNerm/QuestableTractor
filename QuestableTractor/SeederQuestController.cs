@@ -1,5 +1,5 @@
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -32,7 +32,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             };
         }
 
-        protected override SeederQuest CreatePartQuest() => new SeederQuest(this);
+        protected override SeederQuest CreatePartQuest(Quest realQuest) => new SeederQuest(this, realQuest);
 
         protected override string QuestCompleteMessage => L("Awesome!  You've now got a way to plant and fertilize crops with your tractor!#$b#HINT: To use it, equip seeds or fertilizers while on the tractor.");
 
