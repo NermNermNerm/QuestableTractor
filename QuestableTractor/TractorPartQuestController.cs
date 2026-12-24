@@ -26,11 +26,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.Mod.PetFindsThings.AddObjectFinder(this.BrokenAttachmentPartId, chance);
         }
 
-        private void OnMasterPlayerQuestStatusChanged()
-        {
-            this.Mod.UpdateTractorModConfig();
-        }
-
         protected abstract string WorkingAttachmentPartId { get; }
         public abstract string BrokenAttachmentPartId { get; }
 
@@ -71,6 +66,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 this.StopMonitoringInventoryFor(this.WorkingAttachmentPartId);
                 this.StopMonitoringInventoryFor(this.BrokenAttachmentPartId);
+                this.Mod.UpdateTractorModConfig();
             }
         }
 
@@ -114,17 +110,10 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 return;
             }
 
-            var activeQuest = this.GetQuest();
-            if (activeQuest is null)
-            {
-                this.LogWarning($"An active quest for {this.GetType().Name} should exist, but doesn't?!");
-                return;
-            }
-
-            activeQuest.questComplete();
+            this.MarkComplete();
             Game1.player.removeFirstOfThisItemFromInventory(this.WorkingAttachmentPartId);
             Game1.DrawDialogue(new Dialogue(null, null, this.QuestCompleteMessage));
-            this.Mod.UpdateTractorModConfig();        }
+        }
 
         protected virtual void HideStarterItemIfNeeded() { }
 

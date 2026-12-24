@@ -39,7 +39,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 this.Spout(n, L("Ya reeled that ol water tank on wheels in, did ya laddy!$3#$b#Aye I do believe this'll be the talk of the Stardrop for many Fridays to come!$1"));
                 Game1.player.changeFriendship(240, n);
                 n.doEmote(20); // hearts
-                this.questComplete();
+                this.Controller.MarkComplete();
             }
             else if (n.Name == "Willy" && this.State == BorrowHarpoonQuestState.GetThePole && Game1.player.currentLocation.Name == "FishShop")
             {

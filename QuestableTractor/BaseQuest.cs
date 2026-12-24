@@ -163,11 +163,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.realQuest.showNew.Value = true;
         }
 
-        public virtual void questComplete()
-        {
-            this.realQuest.questComplete();
-        }
-
         public string questTitle { get => this.realQuest.questTitle; set => this.realQuest.questTitle = value; }
         public string questDescription { get => this.realQuest.questDescription; set => this.realQuest.questDescription = value; }
         public string currentObjective { get => this.realQuest.currentObjective; set => this.realQuest.currentObjective = value; }

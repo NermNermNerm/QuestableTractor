@@ -170,17 +170,23 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        public OverallQuestState OverallQuestState => this.GetOverallQuestState();
-
-        private OverallQuestState GetOverallQuestState()
+        public void MarkComplete()
         {
-            string? state = this.RawQuestState;
-            if (state is null)
-                return OverallQuestState.NotStarted;
-            else if (state == QuestCompleteStateMagicWord)
-                return OverallQuestState.Completed;
-            else
-                return OverallQuestState.InProgress;
+            this.RawQuestState = QuestCompleteStateMagicWord;
+        }
+
+        protected OverallQuestState OverallQuestState
+        {
+            get
+            {
+                string? state = this.RawQuestState;
+                if (state is null)
+                    return OverallQuestState.NotStarted;
+                else if (state == QuestCompleteStateMagicWord)
+                    return OverallQuestState.Completed;
+                else
+                    return OverallQuestState.InProgress;
+            }
         }
 
         /// <summary>

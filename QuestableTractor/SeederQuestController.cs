@@ -1,3 +1,4 @@
+using System.Linq;
 using StardewValley;
 using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
@@ -52,14 +53,26 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         public override string HintTopicConversationKey => ConversationKeys.SeederNotFound;
 
-        protected override void HideStarterItemIfNeeded()
+        protected override void OnDayStartedQuestNotStarted()
         {
+            base.OnDayStartedQuestNotStarted();
+
+            // Make sure we only send one of these
             if (Game1.player.getFriendshipHeartLevelForNPC("George") >= SeederQuest.GeorgeSendsBrokenPartHeartLevel
                 && this.Mod.RestoreTractorQuestController.IsComplete
-                && !Game1.player.modData.ContainsKey(ModDataKeys.SeederQuestGeorgeSentMail))
+                && !Game1.getFarm().modData.ContainsKey(ModDataKeys.SeederQuestGeorgeSentMail))
             {
-                this.AddMailIfCorrectPlayer(MailKeys.GeorgeSeederMail);
-                Game1.player.modData[ModDataKeys.SeederQuestGeorgeSentMail] = I("sent");
+                var georgesFavorite = Game1.getOnlineFarmers()
+                    .Where(f => f.getFriendshipHeartLevelForNPC("George") >= SeederQuest.GeorgeSendsBrokenPartHeartLevel)
+                    .OrderByDescending(f => f.IsMainPlayer)
+                    .ThenByDescending(f => f.getFriendshipLevelForNPC("George"))
+                    .ThenBy(f => f.Name)
+                    .FirstOrDefault();
+                if (georgesFavorite == Game1.player)
+                {
+                    Game1.player.mailbox.Add(MailKeys.GeorgeSeederMail);
+                    Game1.getFarm().modData[ModDataKeys.SeederQuestGeorgeSentMail] = Game1.player.Name;
+                }
             }
         }
     }

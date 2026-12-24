@@ -1,4 +1,5 @@
 using System.Linq;
+using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValley.GameData.GarbageCans;
 using StardewValley.Quests;
@@ -11,6 +12,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
     internal class LoaderQuestController
         : TractorPartQuestController<LoaderQuestState>
     {
+        private static readonly Vector2 placeInMineForShoes = new Vector2(48, 8);
+
         public LoaderQuestController(ModEntry mod) : base(mod)
         {
             this.AddPetFinder();
@@ -25,6 +28,31 @@ namespace NermNermNerm.Stardew.QuestableTractor
         protected override LoaderQuest CreatePartQuest(Quest realQuest)
         {
             return new LoaderQuest(this, realQuest);
+        }
+
+        protected override void OnDayStartedQuestInProgress()
+        {
+            base.OnDayStartedQuestInProgress();
+            if (!Game1.player.IsMainPlayer) { }
+            else if (this.State is >= LoaderQuestState.SnagAlexsOldShoes and < LoaderQuestState.DisguiseTheShoes)
+            {
+                this.PlantShoesNextToDwarf();
+            }
+            else
+            {
+                this.RemoveShoesNearDwarf();
+            }
+
+            if (this.State is >= LoaderQuestState.FindSomeShoes and < LoaderQuestState.GiveShoesToClint)
+            {
+                this.MonitorInventoryForItem(ObjectIds.AlexesOldShoe, this.OnPlayerGotOldShoes);
+                this.MonitorInventoryForItem(ObjectIds.DisguisedShoe, this.OnPlayerGotDisguisedShoes);
+            }
+            else
+            {
+                this.StopMonitoringInventoryFor(ObjectIds.AlexesOldShoe);
+                this.StopMonitoringInventoryFor(ObjectIds.DisguisedShoe);
+            }
         }
 
         public override void Fix()
@@ -64,12 +92,24 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             base.OnStateChanged();
 
+            if (this.OverallQuestState == OverallQuestState.InProgress)
+            {
+                return;
+            }
+
+            this.InvalidateGarbageCanData(); // <- overkill, but safe.
+
             if (this.State == LoaderQuestState.LinusSniffing5)
             {
                 this.AddMailIfCorrectPlayer(MailKeys.LinusFoundShoes);
             }
 
-            if (this.OverallQuestState == OverallQuestState.InProgress && this.State is >= LoaderQuestState.FindSomeShoes and < LoaderQuestState.GiveShoesToClint)
+            if (this.State == LoaderQuestState.DisguiseTheShoes && Game1.player.IsMainPlayer)
+            {
+                this.RemoveShoesNearDwarf();
+            }
+
+            if (this.State is >= LoaderQuestState.FindSomeShoes and < LoaderQuestState.GiveShoesToClint)
             {
                 this.MonitorInventoryForItem(ObjectIds.AlexesOldShoe, this.OnPlayerGotOldShoes);
                 this.MonitorInventoryForItem(ObjectIds.DisguisedShoe, this.OnPlayerGotDisguisedShoes);
@@ -79,6 +119,40 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 this.StopMonitoringInventoryFor(ObjectIds.AlexesOldShoe);
                 this.StopMonitoringInventoryFor(ObjectIds.DisguisedShoe);
             }
+        }
+
+        private void PlantShoesNextToDwarf()
+        {
+            var mines = Game1.locations.FirstOrDefault(l => l.Name == "Mine");
+            if (mines is null)
+            {
+                this.LogWarning($"Couldn't find the Mine?!");
+                return;
+            }
+
+            var alreadyPlaced = mines.getObjectAtTile((int)placeInMineForShoes.X, (int)placeInMineForShoes.Y);
+            if (alreadyPlaced is null)
+            {
+                var o = ItemRegistry.Create<StardewValley.Object>(ObjectIds.AlexesOldShoe);
+                o.questItem.Value = true;
+                o.Location = mines;
+                o.TileLocation = placeInMineForShoes;
+                this.LogInfo($"{ObjectIds.AlexesOldShoe} placed at {placeInMineForShoes.X},{placeInMineForShoes.Y}");
+                o.IsSpawnedObject = true;
+                mines.objects[o.TileLocation] = o;
+            }
+        }
+
+        private void RemoveShoesNearDwarf()
+        {
+            var mines = Game1.locations.FirstOrDefault(l => l.Name == "Mine");
+            var removedShoes = mines?.removeObject(placeInMineForShoes, showDestroyedObject: false);
+            this.LogTrace($"In RemoveShoesNearDwarf, Shoes removed? {removedShoes}");
+        }
+
+        private void InvalidateGarbageCanData()
+        {
+            this.Mod.Helper.GameContent.InvalidateCache("Data/GarbageCans");
         }
 
         private void OnPlayerGotOldShoes(Item oldShoes)

@@ -127,6 +127,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// </summary>
         public void RemoveQuest(BaseQuestController controller)
         {
+            // Should this call Quest.completeQuest?  I don't see anything in the game code that would suggest it was important.
+            // Some quests force you to go into the log and remove them from the log.  Then there's Qi quests where you don't.
             Game1.player.questLog.RemoveWhere(q => q.modData.TryGetValue(QuestControllerModDataKey, out string? value) && value == controller.GetType().Name);
         }
 

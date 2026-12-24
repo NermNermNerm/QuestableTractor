@@ -12,8 +12,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
     internal class LoaderQuest
         : TractorPartQuest<LoaderQuestState>
     {
-        private static readonly Vector2 placeInMineForShoes = new Vector2(48, 8);
-
         public LoaderQuest(LoaderQuestController controller, Quest realQuest)
             : base(controller, realQuest)
         {
@@ -74,7 +72,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 this.Spout(n, L("Shoes.  That's my problem.  I wear these scuffed up old work boots all over the place.$2#$b#What??  Oh.  Sorry.  Just been a bit distracted because I saw on TV that women judge a man by their shoes and look at these...  No wonder I've got no luck with the ladies.$3#$b#What?  You want me to fix that thing?  Sure, looks like it'd be just a bit of reforging, some welds here and there...#$b#Wait!  You're from the city, you know all about shoes!  Tell you what, you get me a nice pair of shoes and I'll fix your loader.  Deal??#$b#GREAT!  I wear 14EEE."));
                 this.State = LoaderQuestState.FindSomeShoes;
-                this.InvalidateGarbageCanData();
             }
             else if (n.Name == "Sam" && this.State is < LoaderQuestState.SnagAlexsOldShoes and > LoaderQuestState.TalkToClint)
             {
@@ -98,7 +95,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
             else if (n.Name == "Alex" && this.State is < LoaderQuestState.SnagAlexsOldShoes and > LoaderQuestState.TalkToClint)
             {
-                this.PlantShoesNextToDwarf();
                 this.Spout(n, L("I got these new shoes yesterday 'cuz my old pair had a brown smudge.#$b#I just threw them into the garbage. I would've donated them but I don't like the idea of some weirdo wearing my shoes, ya know?#$b#What size do I wear?  14EEE. . . .  Wait, why do you ask?"));
                 this.State = LoaderQuestState.SnagAlexsOldShoes;
             }
@@ -138,40 +134,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        private void PlantShoesNextToDwarf()
-        {
-            var mines = Game1.locations.FirstOrDefault(l => l.Name == "Mine");
-            if (mines is null)
-            {
-                this.LogWarning($"Couldn't find the Mine?!");
-                return;
-            }
-
-            var alreadyPlaced = mines.getObjectAtTile((int)placeInMineForShoes.X, (int)placeInMineForShoes.Y);
-            if (alreadyPlaced is null)
-            {
-                var o = ItemRegistry.Create<StardewValley.Object>(ObjectIds.AlexesOldShoe);
-                o.questItem.Value = true;
-                o.Location = mines;
-                o.TileLocation = placeInMineForShoes;
-                this.LogInfo($"{ObjectIds.AlexesOldShoe} placed at {placeInMineForShoes.X},{placeInMineForShoes.Y}");
-                o.IsSpawnedObject = true;
-                mines.objects[o.TileLocation] = o;
-            }
-        }
-
-        private void RemoveShoesNearDwarf()
-        {
-            var mines = Game1.locations.FirstOrDefault(l => l.Name == "Mine");
-            var removedShoes = mines?.removeObject(placeInMineForShoes, showDestroyedObject: false);
-            this.LogTrace($"In RemoveShoesNearDwarf, Shoes removed? {removedShoes}");
-        }
-
-        private void InvalidateGarbageCanData()
-        {
-            this.Controller.Mod.Helper.GameContent.InvalidateCache("Data/GarbageCans");
-        }
-
         internal void OnPlayerGotOldShoes(Item oldShoes)
         {
             if (this.State < LoaderQuestState.DisguiseTheShoes)
@@ -185,9 +147,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     // Note that if the player talks to the dwarf, it'll probably eat this event anyway.  Such is life.
                     Game1.player.activeDialogueEvents[ConversationKeys.DwarfShoesTaken] = 100;
                 }
-
-                this.InvalidateGarbageCanData();
-                this.RemoveShoesNearDwarf();
             }
         }
 
