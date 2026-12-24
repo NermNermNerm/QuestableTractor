@@ -35,14 +35,20 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         protected override WatererQuestState AdvanceStateForDayPassing(WatererQuestState oldState)
         {
-            if (oldState == WatererQuestState.WaitForMaruDay1)
+            return oldState switch
             {
-                this.AddMailForTomorrow(MailKeys.WatererRepaired);
-                return WatererQuestState.WaitForMaruDay2;
-            }
-            else
+                WatererQuestState.WaitForMaruDay1 => WatererQuestState.WaitForMaruDay2,
+                WatererQuestState.WaitForMaruDay2 => WatererQuestState.WaitForMaruGetMail,
+                _ => oldState
+            };
+        }
+
+        protected override void OnStateChanged()
+        {
+            base.OnStateChanged();
+            if (this.State == WatererQuestState.WaitForMaruGetMail)
             {
-                return oldState;
+                this.AddMailIfCorrectPlayer(MailKeys.WatererRepaired);
             }
         }
     }

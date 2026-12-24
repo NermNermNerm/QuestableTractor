@@ -50,7 +50,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 case LoaderQuestState.LinusSniffing3:
                     return LoaderQuestState.LinusSniffing4;
                 case LoaderQuestState.LinusSniffing4:
-                    this.AddMailForTomorrow(MailKeys.LinusFoundShoes);
                     return LoaderQuestState.LinusSniffing5;
                 case LoaderQuestState.WaitForClint1:
                     return LoaderQuestState.WaitForClint2;
@@ -64,6 +63,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
         protected override void OnStateChanged()
         {
             base.OnStateChanged();
+
+            if (this.State == LoaderQuestState.LinusSniffing5)
+            {
+                this.AddMailIfCorrectPlayer(MailKeys.LinusFoundShoes);
+            }
 
             if (this.OverallQuestState == OverallQuestState.InProgress && this.State is >= LoaderQuestState.FindSomeShoes and < LoaderQuestState.GiveShoesToClint)
             {

@@ -61,7 +61,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 case RestorationState.WaitingForMailFromRobinDay1:
                     newState = RestorationState.WaitingForMailFromRobinDay2;
-                    this.AddMailForTomorrow(MailKeys.BuildTheGarage);
                     break;
                 case RestorationState.WaitingForMailFromRobinDay2:
                     newState = RestorationState.BuildTractorGarage;
@@ -77,7 +76,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     newState = RestorationState.WaitingForSebastianDay2;
                     break;
                 case RestorationState.WaitingForSebastianDay2:
-                    this.AddMailForTomorrow(MailKeys.FixTheEngine);
+                    this.AddMailIfCorrectPlayer(MailKeys.FixTheEngine);
                     newState = RestorationState.TalkToWizard;
                     break;
                 case RestorationState.BringStuffToForest:
@@ -87,7 +86,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     }
                     break;
                 case RestorationState.WaitForEngineInstall:
-                    this.AddMailForTomorrow(MailKeys.TractorDoneMail);
                     newState = RestorationState.Complete;
                     break;
             }
@@ -97,22 +95,19 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         protected override void OnStateChanged()
         {
-            if (!this.IsStarted)
-            {
-                return;
-            }
-            this.LogTrace($"In OnStateChanged - state={this.State}");
+            base.OnStateChanged();
 
-            // Doing these invalidations here rather than when the state is set is kindof roundabout,
-            // but at least in the case of AdvanceStateForDayPassing, that doesn't work because when
-            // you invalidate the cache state of buildings, it immediately reloads them, and thus the
-            // state that we have hasn't actually propogated to out to the persistent state yet,
-            // so we read the wrong value.
             switch (this.State)
             {
                 case RestorationState.BuildTractorGarage:
+                    this.AddMailIfCorrectPlayer(MailKeys.BuildTheGarage);
+                    this.Mod.TractorModConfig.TractorGarageBuildingCostChanged();
+                    break;
                 case RestorationState.WaitingForSebastianDay1:
                     this.Mod.TractorModConfig.TractorGarageBuildingCostChanged();
+                    break;
+                case RestorationState.Complete:
+                    this.AddMailIfCorrectPlayer(MailKeys.TractorDoneMail);
                     break;
             }
         }
@@ -121,29 +116,37 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         protected override void OnDayStartedQuestNotStarted()
         {
-            DerelictTractorTerrainFeature.PlaceInField(this.Mod);
+            base.OnDayStartedQuestNotStarted();
+            if (Game1.player.IsMainPlayer)
+            {
+                DerelictTractorTerrainFeature.PlaceInField(this.Mod);
+            }
         }
 
         protected override void OnDayStartedQuestInProgress()
         {
             base.OnDayStartedQuestInProgress();
 
-            var state = this.State;
-            if (state.IsDerelictInTheFields())
+            // Ensure the tractor is placed -- only the main player does this as it's a map edit.
+            if (Game1.player.IsMainPlayer)
             {
-                DerelictTractorTerrainFeature.PlaceInField(this.Mod);
-            }
-            else if (state.IsDerelictInTheGarage())
-            {
-                var garage = this.GetGarage();
-                if (garage is null || garage.isUnderConstruction())
+                var state = this.State;
+                if (state.IsDerelictInTheFields())
                 {
-                    // Could happen I suppose if the user deleted the garage while on the quest.  They can fix it themselves by rebuilding the garage...
-                    this.LogError($"Tractor main quest state is {state} but there's no garage??");
+                    DerelictTractorTerrainFeature.PlaceInField(this.Mod);
                 }
-                else
+                else if (state.IsDerelictInTheGarage())
                 {
-                    DerelictTractorTerrainFeature.PlaceInGarage(this.Mod, garage);
+                    var garage = this.GetGarage();
+                    if (garage is null || garage.isUnderConstruction())
+                    {
+                        // Could happen I suppose if the user deleted the garage while on the quest.  They can fix it themselves by rebuilding the garage...
+                        this.LogError($"Tractor main quest state is {state} but there's no garage??");
+                    }
+                    else
+                    {
+                        DerelictTractorTerrainFeature.PlaceInGarage(this.Mod, garage);
+                    }
                 }
             }
         }

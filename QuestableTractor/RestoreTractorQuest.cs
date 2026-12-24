@@ -113,11 +113,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
             else if (n.Name == "Sebastian" && item?.ItemId == ObjectIds.BustedEngine)
             {
-                this.Spout(n, L("That is the craziest engine I've ever seen.  Have  you shown it to Clint?  I mean, he knows something about metalworking.  Maybe it's some kinda weird alloy?^ ^Or...^Maybe aliens."));
+                this.Spout(n, L("That is the craziest engine I've ever seen.  Have  you shown it to Clint?  I mean, he knows something about metalworking.  Maybe it's some kinda weird alloy?#$b#Or...#$b#Maybe aliens."));
             }
             else if (n.Name == "Clint" && item?.ItemId == ObjectIds.BustedEngine)
             {
-                this.Spout(n, L("Uh...#$b#What is it?  you say it's an Engine?$s#$b#I say it's weird. . .  Hey, is that thing moving?$a#$b#I don't know.  Maybe the Wizard would know what it is, and even if he doesn't, he'll sure pretend like he does if you show it to him."));
+                this.Spout(n, L("Uh...#$b#What is it?  An Engine?$s#$b#I say it's weird. . .  Hey, is that thing moving?$a#$b#I don't know.  Maybe the Wizard would know what it is, and even if he doesn't, he'll sure pretend like he does if you show it to him."));
             }
             else if ((n.Name == "Abigail" || n.Name == "Vincent") && item?.ItemId == ObjectIds.BustedEngine)
             {

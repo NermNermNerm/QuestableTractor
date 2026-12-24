@@ -45,24 +45,29 @@ namespace NermNermNerm.Stardew.QuestableTractor
             Game1.player.holdUpItemThenMessage(brokenPart);
         }
 
+        protected override void OnDayStartedQuestNotStarted()
+        {
+            base.OnDayStartedQuestNotStarted();
+            if (Game1.player.IsMainPlayer)
+            {
+                this.HideStarterItemIfNeeded();
+            }
+
+            this.MonitorInventoryForItem(this.BrokenAttachmentPartId, this.PlayerGotBrokenPart);
+            this.StopMonitoringInventoryFor(this.WorkingAttachmentPartId);
+        }
+
+        protected override void OnDayStartedQuestInProgress()
+        {
+            base.OnDayStartedQuestInProgress();
+            this.MonitorInventoryForItem(this.BrokenAttachmentPartId, this.PlayerGotBrokenPart);
+            this.MonitorInventoryForItem(this.WorkingAttachmentPartId, this.PlayerGotWorkingPart);
+        }
+
         protected override void OnStateChanged()
         {
-            if (this.OverallQuestState == OverallQuestState.NotStarted)
-            {
-                if (Game1.IsMasterGame)
-                {
-                    this.HideStarterItemIfNeeded();
-                }
-
-                this.MonitorInventoryForItem(this.BrokenAttachmentPartId, this.PlayerGotBrokenPart);
-                this.StopMonitoringInventoryFor(this.WorkingAttachmentPartId);
-            }
-            else if (this.OverallQuestState == OverallQuestState.InProgress)
-            {
-                this.StopMonitoringInventoryFor(this.BrokenAttachmentPartId);
-                this.MonitorInventoryForItem(this.WorkingAttachmentPartId, this.PlayerGotWorkingPart);
-            }
-            else
+            base.OnStateChanged();
+            if (this.OverallQuestState == OverallQuestState.Completed)
             {
                 this.StopMonitoringInventoryFor(this.WorkingAttachmentPartId);
                 this.StopMonitoringInventoryFor(this.BrokenAttachmentPartId);
@@ -76,9 +81,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 o.questItem.Value = true;
             }
 
-            if (this.IsStarted)
+            if (this.IsOnQuest())
             {
-                this.LogWarning($"Player found a broken attachment, {brokenPart.ItemId}, when the quest was active?!");
                 return;
             }
 
@@ -95,7 +99,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 o.questItem.Value = true;
             }
 
-            var quest = (TractorPartQuest<TQuestState>)(this.GetQuest() ?? this.JoinQuest());
+            var quest = (TractorPartQuest<TQuestState>)this.JoinQuest();
 
             quest.GotWorkingPart(workingPart);
             this.StopMonitoringInventoryFor(this.WorkingAttachmentPartId);

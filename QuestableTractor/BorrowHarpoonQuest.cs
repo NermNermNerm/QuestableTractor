@@ -32,8 +32,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         protected override bool IsConversationPiece(Item item) => item.QualifiedItemId == BorrowHarpoonQuestController.HarpoonToolQiid;
 
-        public void LandedTheWaterer() => this.State = BorrowHarpoonQuestState.ReturnThePole;
-
         protected override void CheckIfComplete(NPC n, Item? item)
         {
             if (n.Name == "Willy" && this.State == BorrowHarpoonQuestState.ReturnThePole && this.TryTakeItemsFromPlayer(BorrowHarpoonQuestController.HarpoonToolQiid))

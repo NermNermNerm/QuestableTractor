@@ -97,8 +97,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         ///   Registers for watching for an item appearing in the player's inventory.
         ///   The assumption is that <paramref name="itemId"/> is a quest item, and
         ///   <paramref name="onItemAddedToHostPlayer"/> will only be called if the host player
-        ///   gets the item.  For non-host players, there's a dialog telling them to give
-        ///   the item to the host.
+        ///   gets the item.
         /// </summary>
         /// <param name="itemId">The item to watch for</param>
         /// <param name="onItemAddedToHostPlayer">A callback for when the host player gets the item.</param>
@@ -140,15 +139,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 if (this.itemsToWatch.TryGetValue(item.ItemId, out var handler))
                 {
-                    if (!e.Player.IsMainPlayer)
-                    {
-                        e.Player.holdUpItemThenMessage(item, true);
-                        Spout(L("This item is for unlocking the tractor - only the host can advance this quest.  Give this item to the host.  (You have to put in a chest for them.)"));
-                    }
-                    else
-                    {
-                        handler(item);
-                    }
+                    handler(item);
                 }
             }
         }
@@ -215,9 +206,16 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         /// <summary>
         ///   Makes the current player join the quest, in whatever state it's currently in.
+        ///   If the player is on the quest, then it returns the existing quest.
         /// </summary>
         public BaseQuest JoinQuest()
         {
+            var existingQuest = this.GetQuest();
+            if (existingQuest is not null)
+            {
+                return existingQuest;
+            }
+
             this.RawQuestState ??= this.InitialQuestState;
 
             var realQuest = new Quest();
@@ -243,20 +241,16 @@ namespace NermNermNerm.Stardew.QuestableTractor
         }
 
 
-        /// <summary>
-        ///   Called when another player does something that changes the quest state.  The player
-        ///   may or may not be on the quest in question.
-        /// </summary>
         public void HandleStateChanged()
         {
             this.OnStateChanged();
+
             var quest = this.GetQuest();
             if (quest is null)
             {
-                return;
+                // Player's not on the quest
             }
-
-            if (this.RawQuestState == QuestCompleteStateMagicWord)
+            else if (this.RawQuestState == QuestCompleteStateMagicWord)
             {
                 this.Mod.QuestControllers.RemoveQuest(this);
             }
@@ -267,35 +261,42 @@ namespace NermNermNerm.Stardew.QuestableTractor
         }
 
         /// <summary>
-        ///  This method is called when the state changes and also when the game is loaded.
+        ///   Called when the current player or another player does something that changes the quest state.
+        ///   It is also called whenever a farmhand joins the game, so ensure any 'if state==' actions
+        ///   can be run more than once.
         /// </summary>
         protected virtual void OnStateChanged() { }
 
         /// <summary>
-        ///   Adds the mail key for the proper player
+        ///   Adds the given mail key if the current player is the right one to get the mail
+        ///   (last one to interact with the quest line).  It can only sensibly be called
+        ///   from <see cref="OnStateChanged"/> to work correctly because that runs for
+        ///   all online players, and it runs at start-of-day.  It adds mail to farmhands
+        ///   if they were the ones that initiated the mail.  It adds mail to the master
+        ///   player if they initiated the mail or the player that did initiate it is offline.
         /// </summary>
-        /// <param name="mailKey"></param>
-        public void AddMailForTomorrow(string mailKey)
+        /// <remarks>
+        ///  <para>
+        ///   Note that this activity used to be initiated by the state-change code, which
+        ///   exclusively runs on the host game.  But it seems that changing another player's
+        ///   mail queue doesn't work.
+        ///  </para>
+        ///  <para>
+        ///   There are several places where NPC's will respond overnight, and for those,
+        ///   right now, we're just immediately loading it into the player's mailForNextDay.
+        ///   These risk problems if the player disconnects for a long period after
+        ///   setting that in motion.  However, I *think* that none of those mails contain
+        ///   crucial quest parts, and the quest can be carried on without them.
+        ///  </para>
+        /// </remarks>
+        protected void AddMailIfCorrectPlayer(string mailKey)
         {
-            Farmer? player = null;
-            if (Game1.getFarm().modData.TryGetValue(this.LastTouchedModDataKey, out string? lastActivePlayer))
+            Game1.getFarm().modData.TryGetValue(this.LastTouchedModDataKey, out string? lastActivePlayer);
+            if (Game1.player.Name == lastActivePlayer
+                || (Game1.player == Game1.MasterPlayer && !Game1.getOnlineFarmers().Any(f => f.Name == lastActivePlayer)))
             {
-                player = Game1.getOnlineFarmers().FirstOrDefault(f => f.Name == lastActivePlayer);
+                Game1.player.mailbox.Add(mailKey);
             }
-
-            if (player is not null)
-            {
-                // We've got our target.
-            }
-            else if (this.Mod.QuestControllers.IsOnQuest(Game1.MasterPlayer, this))
-            {
-                player = Game1.MasterPlayer;
-            }
-            else
-            {
-                player = Game1.getOnlineFarmers().FirstOrDefault(f => this.Mod.QuestControllers.IsOnQuest(f, this)) ?? Game1.MasterPlayer;
-            }
-            player.mailForTomorrow.Add(mailKey);
         }
 
         /// <summary>
@@ -317,26 +318,18 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         public void HandleDayStarted()
         {
-            // The promise is that we call this when the state changes and on initial load...  But right now
-            // we haven't hooked into that event and, in any case, OnStateChange shouldn't suffer from being
-            // called more frequently than needed, so here it is.
-            this.OnStateChanged();
-
-            if (Game1.player == Game1.MasterPlayer)
+            switch (this.OverallQuestState)
             {
-                switch (this.OverallQuestState)
-                {
-                    case OverallQuestState.NotStarted:
-                        this.OnDayStartedQuestNotStarted();
-                        break;
-                    case OverallQuestState.InProgress:
-                        this.OnDayStartedQuestInProgress();
-                        break;
-                    default:
-                    case OverallQuestState.Completed:
-                        // We don't have any quests that could use an on-complete event...
-                        break;
-                }
+                case OverallQuestState.NotStarted:
+                    this.OnDayStartedQuestNotStarted();
+                    break;
+                case OverallQuestState.InProgress:
+                    this.OnDayStartedQuestInProgress();
+                    break;
+                default:
+                case OverallQuestState.Completed:
+                    // We don't have any quests that could use an on-complete event...
+                    break;
             }
         }
     }

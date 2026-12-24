@@ -19,7 +19,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             if (oldState == SeederQuestState.WaitForAlexDay1)
             {
-                this.AddMailForTomorrow(MailKeys.AlexThankYouMail);
             }
 
             return oldState switch
@@ -30,6 +29,15 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 SeederQuestState.WaitForAlexDay2 => SeederQuestState.GetPartFromGeorge,
                 _ => oldState
             };
+        }
+
+        protected override void OnStateChanged()
+        {
+            base.OnStateChanged();
+            if (this.State == SeederQuestState.GetPartFromGeorge)
+            {
+                this.AddMailIfCorrectPlayer(MailKeys.AlexThankYouMail);
+            }
         }
 
         protected override SeederQuest CreatePartQuest(Quest realQuest) => new SeederQuest(this, realQuest);
@@ -50,7 +58,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 && this.Mod.RestoreTractorQuestController.IsComplete
                 && !Game1.player.modData.ContainsKey(ModDataKeys.SeederQuestGeorgeSentMail))
             {
-                this.AddMailForTomorrow(MailKeys.GeorgeSeederMail);
+                this.AddMailIfCorrectPlayer(MailKeys.GeorgeSeederMail);
                 Game1.player.modData[ModDataKeys.SeederQuestGeorgeSentMail] = I("sent");
             }
         }

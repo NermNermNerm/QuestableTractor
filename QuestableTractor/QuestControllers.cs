@@ -38,14 +38,15 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         public void HandleSaveLoaded()
         {
-            this.MigrateQuestDataFrom2_0();
-
-            // For the master player, their state is guaranteed to be accurate to what was saved,
-            // but non-local players may have missed some action.  So this is kinda a waste of time
-            // for the master player.  Keeping it anyway.
-            if (!Game1.player.IsMainPlayer)
+            if (Game1.player.IsMainPlayer)
             {
-                foreach (var controller in this.controllers)
+                this.MigrateQuestDataFrom2_0();
+            }
+            else
+            {
+                // For the master player, their state is guaranteed to be accurate to what was saved,
+                // but non-local players may have missed some action.
+                foreach (var controller in this.controllers.Where(c => c.IsStarted))
                 {
                     controller.HandleStateChanged();
                 }

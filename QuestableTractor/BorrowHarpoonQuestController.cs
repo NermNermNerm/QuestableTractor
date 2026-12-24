@@ -32,12 +32,9 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         private void StartQuest(Farmer player)
         {
-            if (!this.IsStarted)
-            {
-                Game1.addHUDMessage(new HUDMessage(L("Whoah, I snagged onto something big down there, but this line's nowhere near strong enough to yank it up!"), HUDMessage.newQuest_type));
-                this.JoinQuest();
-                Game1.playSound("questcomplete"); // Note documentation suggests its for quest complete and "journal update".  That's what we are using it for.
-            }
+            Game1.addHUDMessage(new HUDMessage(L("Whoah, I snagged onto something big down there, but this line's nowhere near strong enough to yank it up!"), HUDMessage.newQuest_type));
+            this.JoinQuest();
+            Game1.playSound("questcomplete"); // Note documentation suggests its for quest complete and "journal update".  That's what we are using it for.
         }
 
         public override void Fix()
@@ -45,23 +42,32 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.EnsureInventory(HarpoonToolQiid, this.OverallQuestState == OverallQuestState.InProgress && (this.State == BorrowHarpoonQuestState.CatchTheBigOne || this.State == BorrowHarpoonQuestState.ReturnThePole));
         }
 
-        protected override void OnStateChanged()
-        {
-            base.OnStateChanged();
+        // This class has no need to react to state changes from afar.
+        // protected override void OnStateChanged() { }
 
-            if (Game1.IsMasterGame && this.Mod.WatererQuestController.OverallQuestState == OverallQuestState.NotStarted)
+        protected override void OnDayStartedQuestNotStarted()
+        {
+            base.OnDayStartedQuestNotStarted();
+            this.ApplyPatch();
+        }
+
+        protected override void OnDayStartedQuestInProgress()
+        {
+            base.OnDayStartedQuestInProgress();
+            if (!this.Mod.WatererQuestController.IsStarted)
             {
-                chanceOfHookingWaterer = this.Mod.RestoreTractorQuestController.IsComplete
-                    ? 0.01f + Game1.Date.TotalDays / 200f
-                    : .01f;
+                this.ApplyPatch();
             }
-            else
-            {
-                chanceOfHookingWaterer = 0;
-            }
+        }
+
+        private void ApplyPatch()
+        {
+            chanceOfHookingWaterer = this.Mod.RestoreTractorQuestController.IsComplete
+                ? 0.01f + Game1.Date.TotalDays / 200f
+                : .01f;
 
             this.LogTrace($"Chance of hooking the starter for Waterer: {chanceOfHookingWaterer:P0}");
-            if (!hasPatchBeenInstalled && chanceOfHookingWaterer > 0)
+            if (!hasPatchBeenInstalled && !this.Mod.WatererQuestController.IsStarted)
             {
                 this.LogTrace($"Applying harmony patch to Farm.getFish");
                 var getFishMethod = typeof(Farm).GetMethod("getFish");
@@ -69,7 +75,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 this.Mod.Harmony.Patch(getFishMethod, prefix: new HarmonyMethod(typeof(BorrowHarpoonQuestController), nameof(Prefix_GetFish)));
                 hasPatchBeenInstalled = true;
             }
-            // Undoing a Harmony patch is sketchy, so we're going to leave it installed even if the quest is over.
+
+            // Undoing a Harmony patch is sketchy - we're not doing it.  It'll get uninstalled when the game is reloaded and the quest is complete.
         }
 
         private static bool Prefix_GetFish(ref Item __result)
@@ -135,6 +142,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             long ms = watch.ElapsedMilliseconds;
             if (ms > 20)
             {
+                // This seems to trigger a lot in the debugger.  Don't be concerned if you see it under those circumstances.
                 this.LogWarning($"IsActuallyFishing took {watch.Elapsed.TotalMilliseconds}.  If you're experiencing unpleasant lag while fishing on the farm, you can temporarily disable the VisibleFish mod until you complete the 'We need a bigger pole' quest to get past this problem.");
             }
 
@@ -151,42 +159,22 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// </remarks>
         private Item? ReplaceFish()
         {
-            // Ensure that the call is for fishing on the farm
-            if (Game1.currentLocation != Game1.getFarm() || !this.IsActuallyFishing())
+            // Exit if the waterer is fished up, we're not on the farm, or this is not really a fishing attempt (think Visible Fish Mod)
+            if (this.Mod.WatererQuestController.IsStarted || Game1.currentLocation is not Farm || !this.IsActuallyFishing())
             {
                 return null;
             }
 
-            this.LogTrace($"Intercepted a call to Farm.GetFish");
+            this.LogTrace($"Intercepted a call to Farm.GetFish when the Waterer is still in the pond");
 
-            var borrowHarpoonQuest = (BorrowHarpoonQuest?)this.GetQuest();
-            if (!this.Mod.WatererQuestController.IsStarted)
-            {
-                if (Game1.random.NextDouble() < chanceOfHookingWaterer)
-                {
-                    this.Mod.BorrowHarpoonQuestController.StartQuest(Game1.player);
-                    return ItemRegistry.Create(TrashItemQualifiedId);
-                }
-                else if (borrowHarpoonQuest is not null && borrowHarpoonQuest.State == BorrowHarpoonQuestState.CatchTheBigOne && Game1.random.NextDouble() < .25) // prolly indicates the user goofed and is still using the regular rod
-                {
-                    Game1.addHUDMessage(new HUDMessage(L("Dang! Snapped a line on that waterer again!  Perhaps switching rods to Willy's Harpoon would help.")) { noIcon = true });
-                    return ItemRegistry.Create(TrashItemQualifiedId);
-                }
-                else
-                {
-                    chanceOfHookingWaterer *= 1.15F; // Reward determination.  1.15^10 (10 casts) is 4x the original chance.
-                    this.LogTrace($"Chance of hooking the starter for Waterer: {chanceOfHookingWaterer:P0}");
-                    return null;
-                }
-            }
+            // Note that the short-circuit at the start establishes that no player has pulled up the waterer yet.
             if (Game1.player.CurrentTool?.QualifiedItemId == HarpoonToolQiid)
             {
-                borrowHarpoonQuest ??= (BorrowHarpoonQuest)this.JoinQuest();
-
                 if (Game1.random.Next(3) == 0)
                 {
                     Game1.playSound("submarine_landing");
-                    borrowHarpoonQuest.LandedTheWaterer();
+                    this.JoinQuest();
+                    this.State = BorrowHarpoonQuestState.ReturnThePole;
                     var waterer =  ItemRegistry.Create<StardewValley.Object>(ObjectIds.BustedWaterer);
                     waterer.questItem.Value = true;
                     return waterer;
@@ -205,12 +193,30 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     return ItemRegistry.Create(TrashItemQualifiedId);
                 }
             }
-            else // we're not fishing with the harpoon but the quest is on
+            else if (!this.IsOnQuest())
             {
-                // prolly indicates the user goofed and is still using the regular rod rather than the harpoon
-                if (borrowHarpoonQuest is not null && borrowHarpoonQuest.State == BorrowHarpoonQuestState.CatchTheBigOne && Game1.random.NextDouble() < .25)
+                // The player is not fishing with the harpoon and doesn't have the quest (tho other players may be)
+                if (Game1.random.NextDouble() < chanceOfHookingWaterer)
                 {
-                    Game1.addHUDMessage(new HUDMessage(L("Dang! Snapped a line on that waterer again!  Perhaps switching rods to Willy's Harpoon would help.")) { noIcon = true });
+                    this.Mod.BorrowHarpoonQuestController.StartQuest(Game1.player);
+                    return ItemRegistry.Create(TrashItemQualifiedId);
+                }
+                else
+                {
+                    chanceOfHookingWaterer *= 1.15F; // Reward determination.  1.15^10 (10 casts) is 4x the original chance.
+                    this.LogTrace($"Chance of hooking the starter for Waterer: {chanceOfHookingWaterer:P0}");
+                    return null;
+                }
+            }
+            else
+            {
+                // Player is on the quest for the harpoon, is using their regular rod, and the waterer is still down there.
+                if (Game1.random.NextDouble() < .25)
+                {
+                    string msg = this.State == BorrowHarpoonQuestState.CatchTheBigOne
+                        ? L("Dang! Snapped a line on that waterer again!  Perhaps switching rods to Willy's Harpoon would help.")
+                        : L("Dang! Snapped a line on that waterer again!  I should really check with Willy to get a better pole.");
+                    Game1.addHUDMessage(new HUDMessage(msg) { noIcon = true });
                     return ItemRegistry.Create(TrashItemQualifiedId);
                 }
                 else
