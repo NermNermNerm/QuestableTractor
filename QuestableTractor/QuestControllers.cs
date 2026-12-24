@@ -135,12 +135,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             return Game1.player.questLog.FirstOrDefault(q => q.modData.TryGetValue(QuestControllerModDataKey, out string? value) && value == controller.GetType().Name);
         }
 
-        public bool IsOnQuest(Farmer farmer, BaseQuestController controller)
-        {
-            return farmer.questLog.Any(q => q.modData.TryGetValue(QuestControllerModDataKey, out string? value) && value == controller.GetType().Name);
-        }
-
-
         private void GameLoop_OneSecondUpdateTicked(object? sender, OneSecondUpdateTickedEventArgs e)
         {
             if (!Game1.hasLoadedGame)
@@ -148,26 +142,23 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 return;
             }
 
-            if (Context.IsMainPlayer)
-            {
-                bool IsPlayerInGarage(Character c, Stable b)
-                    => b.intersects(new Rectangle(new Point((int)c.Position.X, (int)c.Position.Y - 128), new Point(64, 128)));
+            bool IsPlayerInGarage(Character c, Stable b)
+                => b.intersects(new Rectangle(new Point((int)c.Position.X, (int)c.Position.Y - 128), new Point(64, 128)));
 
-                if (Game1.player is not null
-                    && Game1.player.currentLocation is Farm
-                    && Game1.player.CurrentItem is not null
-                    && Game1.player.currentLocation.buildings
-                        .OfType<Stable>()
-                        .Where(s => s.buildingType.Value == TractorModConfig.GarageBuildingId)
-                        .Any(s => IsPlayerInGarage(Game1.player, s)))
+            if (Game1.player is not null
+                && Game1.player.currentLocation is Farm
+                && Game1.player.CurrentItem is not null
+                && Game1.player.currentLocation.buildings
+                    .OfType<Stable>()
+                    .Where(s => s.buildingType.Value == TractorModConfig.GarageBuildingId)
+                    .Any(s => IsPlayerInGarage(Game1.player, s)))
+            {
+                foreach (var qc in this.controllers)
                 {
-                    foreach (var qc in this.controllers)
+                    qc.PlayerIsInGarage(Game1.player.CurrentItem);
+                    if (Game1.player.CurrentItem == null)
                     {
-                        qc.PlayerIsInGarage(Game1.player.CurrentItem);
-                        if (Game1.player.CurrentItem == null)
-                        {
-                            break;
-                        }
+                        break;
                     }
                 }
             }
