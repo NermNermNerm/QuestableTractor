@@ -105,6 +105,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 }
             }
         }
+
         private void WatchInventoryForShoesIfNeeded()
         {
 
