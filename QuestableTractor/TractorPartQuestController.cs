@@ -49,7 +49,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
 
             this.MonitorInventoryForItem(this.BrokenAttachmentPartId, this.PlayerGotBrokenPart);
-            this.StopMonitoringInventoryFor(this.WorkingAttachmentPartId);
+            this.MonitorInventoryForItem(this.WorkingAttachmentPartId, this.PlayerGotWorkingPart);
         }
 
         protected override void OnDayStartedQuestInProgress()
@@ -84,8 +84,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
             this.AnnounceGotBrokenPart(brokenPart);
             this.JoinQuest();
-            this.MonitorInventoryForItem(this.WorkingAttachmentPartId, this.PlayerGotWorkingPart);
-            this.StopMonitoringInventoryFor(this.BrokenAttachmentPartId);
         }
 
         private void PlayerGotWorkingPart(Item workingPart)
@@ -98,7 +96,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             var quest = (TractorPartQuest<TQuestState>)this.JoinQuest();
 
             quest.GotWorkingPart(workingPart);
-            this.StopMonitoringInventoryFor(this.WorkingAttachmentPartId);
         }
 
         protected abstract string QuestCompleteMessage { get; }
