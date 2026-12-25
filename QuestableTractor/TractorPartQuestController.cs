@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValley.Quests;
 using StardewValley.TerrainFeatures;
+using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
 {
@@ -77,13 +78,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 o.questItem.Value = true;
             }
 
-            if (this.IsOnQuest())
+            if (!this.IsOnQuest())
             {
-                return;
+                if (!this.IsStarted)
+                {
+                    this.AnnounceGotBrokenPart(brokenPart);
+                }
+                this.JoinQuest();
             }
-
-            this.AnnounceGotBrokenPart(brokenPart);
-            this.JoinQuest();
         }
 
         private void PlayerGotWorkingPart(Item workingPart)

@@ -177,7 +177,9 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         /// <summary>
         ///   Makes the current player join the quest, in whatever state it's currently in.
-        ///   If the player is on the quest, then it returns the existing quest.
+        ///   If the player is on the quest, then it returns the existing quest.  It creates
+        ///   a HUD message telling the player they joined the quest if the quest is already
+        ///   underway.
         /// </summary>
         public BaseQuest JoinQuest()
         {
@@ -187,13 +189,23 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 return existingQuest;
             }
 
+            bool questWasStartedAlready = this.RawQuestState is not null;
             this.RawQuestState ??= this.InitialQuestState;
 
             var realQuest = new Quest { canBeCancelled = { Value = true } };
             var quest = this.CreateQuest(realQuest);
             quest.SetObjective();
             this.Mod.QuestControllers.AddQuestToPlayersLog(this, realQuest);
-            quest.SetDisplayAsNew();
+            if (questWasStartedAlready)
+            {
+                Game1.addHUDMessage(new HUDMessage(LF($"Quest joined: {quest.questTitle}")) { noIcon = true });
+            }
+            else
+            {
+                // The ceremony for starting the quest needs to be handled by a caller or something,
+                // as it usually involves a starting item.
+                quest.SetDisplayAsNew();
+            }
             return quest;
         }
 

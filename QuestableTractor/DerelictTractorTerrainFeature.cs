@@ -179,11 +179,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         public override bool performToolAction(Tool t, int damage, Vector2 tileLocation)
         {
-            if (!ModEntry.Instance.RestoreTractorQuestController.IsOnQuest())
+            if (!ModEntry.Instance.RestoreTractorQuestController.IsStarted)
             {
-                Game1.drawObjectDialogue(L("This looks like an old tractor.  Perhaps it could help you out around the farm, but it's been out in the weather a long time.  It'll need some fixing.  Maybe somebody in town can help?"));
-                ModEntry.Instance.RestoreTractorQuestController.JoinQuest();
+                Game1.drawObjectDialogue(L("This looks like an old tractor.  Perhaps it could help around the farm, but it's been out in the weather a long time.  It'll need some fixing.  Maybe somebody in town can help?"));
             }
+            ModEntry.Instance.RestoreTractorQuestController.JoinQuest();
 
             return base.performToolAction(t, damage, tileLocation);
         }

@@ -34,7 +34,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             Game1.addHUDMessage(new HUDMessage(L("Whoah, I snagged onto something big down there, but this line's nowhere near strong enough to yank it up!"), HUDMessage.newQuest_type));
             this.JoinQuest();
-            Game1.playSound("questcomplete"); // Note documentation suggests its for quest complete and "journal update".  That's what we are using it for.
+            Game1.playSound("questcomplete"); // Note documentation suggests it's for quest complete and "journal update".  That's what we are using it for.
         }
 
         public override void Fix()
