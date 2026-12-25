@@ -5,6 +5,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
         GetThePole,
         CatchTheBigOne,
         ReturnThePole,
-        Completed
+        Complete
     }
 }

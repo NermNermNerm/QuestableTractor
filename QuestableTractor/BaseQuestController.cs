@@ -23,9 +23,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
     /// </remarks>
     public abstract class BaseQuestController : ISimpleLog
     {
-        private readonly Dictionary<string, Action<Item>> itemsToWatch = [];
-        private bool isWatchingInventory;
-
         protected BaseQuestController(ModEntry mod)
         {
             this.Mod = mod;
@@ -104,45 +101,12 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// <param name="onItemAddedToHostPlayer">A callback for when the host player gets the item.</param>
         protected void MonitorInventoryForItem(string itemId, Action<Item> onItemAddedToHostPlayer)
         {
-            if (!this.isWatchingInventory)
-            {
-                this.LogTrace($"{this.GetType().Name} Started monitoring inventory changes");
-                this.Mod.Helper.Events.Player.InventoryChanged += this.Player_InventoryChanged;
-                this.isWatchingInventory = true;
-            }
-
-            if (!this.itemsToWatch.ContainsKey(itemId))
-            {
-                this.LogTrace($"{this.GetType().Name} Started monitoring inventory for {itemId}");
-            }
-
-            this.itemsToWatch[itemId] = onItemAddedToHostPlayer;
+            this.Mod.QuestControllers.MonitorInventoryForItem(itemId, onItemAddedToHostPlayer);
         }
 
         protected void StopMonitoringInventoryFor(string itemId)
         {
-            if (this.itemsToWatch.Remove(itemId))
-            {
-                this.LogTrace($"{this.GetType().Name} Stopped monitoring inventory for {itemId}");
-            }
-
-            if (!this.itemsToWatch.Any() && this.isWatchingInventory)
-            {
-                this.LogTrace($"{this.GetType().Name} Stopped monitoring inventory changes");
-                this.Mod.Helper.Events.Player.InventoryChanged -= this.Player_InventoryChanged;
-                this.isWatchingInventory = false;
-            }
-        }
-
-        private void Player_InventoryChanged(object? sender, StardewModdingAPI.Events.InventoryChangedEventArgs e)
-        {
-            foreach (var item in e.Added)
-            {
-                if (this.itemsToWatch.TryGetValue(item.ItemId, out var handler))
-                {
-                    handler(item);
-                }
-            }
+            this.Mod.QuestControllers.StopMonitoringInventoryFor(itemId);
         }
 
         [DisallowNull]
@@ -259,6 +223,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
             else if (this.RawQuestState == QuestCompleteStateMagicWord)
             {
+                this.AddQuestProgressChatMessage();
                 this.Mod.QuestControllers.RemoveQuest(this);
             }
             else

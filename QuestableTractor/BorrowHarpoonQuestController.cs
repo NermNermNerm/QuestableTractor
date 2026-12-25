@@ -65,7 +65,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         protected override void OnStateChanged()
         {
             base.OnStateChanged();
-            if (this.State == BorrowHarpoonQuestState.Completed)
+            if (this.State == BorrowHarpoonQuestState.Complete)
             {
                 this.StopMonitoringInventoryFor(HarpoonToolId);
             }

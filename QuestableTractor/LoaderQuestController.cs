@@ -43,16 +43,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 this.RemoveShoesNearDwarf();
             }
 
-            if (this.State is >= LoaderQuestState.FindSomeShoes and < LoaderQuestState.GiveShoesToClint)
-            {
-                this.MonitorInventoryForItem(ObjectIds.AlexesOldShoe, this.OnPlayerGotOldShoes);
-                this.MonitorInventoryForItem(ObjectIds.DisguisedShoe, this.OnPlayerGotDisguisedShoes);
-            }
-            else
-            {
-                this.StopMonitoringInventoryFor(ObjectIds.AlexesOldShoe);
-                this.StopMonitoringInventoryFor(ObjectIds.DisguisedShoe);
-            }
+            this.WatchInventoryForShoesIfNeeded();
         }
 
         public override void Fix()
@@ -103,6 +94,20 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 this.RemoveShoesNearDwarf();
             }
 
+            this.WatchInventoryForShoesIfNeeded();
+
+            if (this.State == LoaderQuestState.PickUpLoader)
+            {
+                this.EnsureSomebodyIsOnTheQuest();
+                if (this.IsOnQuest())
+                {
+                    Game1.addHUDMessage(new HUDMessage(L("Clint should be done fixing the loader by now.")) { noIcon = true });
+                }
+            }
+        }
+        private void WatchInventoryForShoesIfNeeded()
+        {
+
             if (this.State is >= LoaderQuestState.FindSomeShoes and < LoaderQuestState.GiveShoesToClint)
             {
                 this.MonitorInventoryForItem(ObjectIds.AlexesOldShoe, this.OnPlayerGotOldShoes);
@@ -112,15 +117,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 this.StopMonitoringInventoryFor(ObjectIds.AlexesOldShoe);
                 this.StopMonitoringInventoryFor(ObjectIds.DisguisedShoe);
-            }
-
-            if (this.State == LoaderQuestState.PickUpLoader)
-            {
-                this.EnsureSomebodyIsOnTheQuest();
-                if (this.IsOnQuest())
-                {
-                    Game1.addHUDMessage(new HUDMessage(L("Clint should be done fixing the loader by now.")) { noIcon = true });
-                }
             }
         }
 

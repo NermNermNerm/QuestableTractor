@@ -20,6 +20,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
         private const string QuestControllerModDataKey = "QuestableTractorMod.Controller";
         private bool hasHarmonyPatchBeenInstalled = false;
         private Dictionary<string, string> lastRecordedState = [];
+        private readonly Dictionary<string, Action<Item>> itemsToWatch = [];
+        private bool isWatchingInventory;
 
         private static QuestControllers? instance = null;
 
@@ -54,6 +56,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     }
                 }
             }
+
+            // DayStarted events should populate this.
+            this.itemsToWatch.Clear();
+            this.mod.Helper.Events.Player.InventoryChanged -= this.Player_InventoryChanged;
+            this.isWatchingInventory = false;
 
             if (Game1.player.questLog.Any(q => q.modData.ContainsKey(QuestControllerModDataKey)))
             {
@@ -144,6 +151,9 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             if (!Game1.hasLoadedGame)
             {
+                // vv - Needed (or perhaps just "one way to do it") because when a new game is started, 'HasLoadedGame' will be true
+                //      while the intro event is playing, and the SaveLoaded event only fires when the intros are done playing.
+                this.lastRecordedState.Clear();
                 return;
             }
 
@@ -239,6 +249,59 @@ namespace NermNermNerm.Stardew.QuestableTractor
             __result = modQuest.checkIfComplete(npc, item, probe);
             return false;
         }
+
+
+        /// <summary>
+        ///   Registers for watching for an item appearing in the player's inventory.
+        ///   The assumption is that <paramref name="itemId"/> is a quest item, and
+        ///   <paramref name="onItemAddedToHostPlayer"/> will only be called if the host player
+        ///   gets the item.
+        /// </summary>
+        /// <param name="itemId">The item to watch for</param>
+        /// <param name="onItemAddedToHostPlayer">A callback for when the host player gets the item.</param>
+        public void MonitorInventoryForItem(string itemId, Action<Item> onItemAddedToHostPlayer)
+        {
+            if (!this.isWatchingInventory)
+            {
+                this.LogTrace($"{this.GetType().Name} Started monitoring inventory changes");
+                this.mod.Helper.Events.Player.InventoryChanged += this.Player_InventoryChanged;
+                this.isWatchingInventory = true;
+            }
+
+            if (!this.itemsToWatch.ContainsKey(itemId))
+            {
+                this.LogTrace($"{this.GetType().Name} Started monitoring inventory for {itemId}");
+            }
+
+            this.itemsToWatch[itemId] = onItemAddedToHostPlayer;
+        }
+
+        public void StopMonitoringInventoryFor(string itemId)
+        {
+            if (this.itemsToWatch.Remove(itemId))
+            {
+                this.LogTrace($"{this.GetType().Name} Stopped monitoring inventory for {itemId}");
+            }
+
+            if (!this.itemsToWatch.Any() && this.isWatchingInventory)
+            {
+                this.LogTrace($"{this.GetType().Name} Stopped monitoring inventory changes");
+                this.mod.Helper.Events.Player.InventoryChanged -= this.Player_InventoryChanged;
+                this.isWatchingInventory = false;
+            }
+        }
+
+        private void Player_InventoryChanged(object? sender, StardewModdingAPI.Events.InventoryChangedEventArgs e)
+        {
+            foreach (var item in e.Added)
+            {
+                if (this.itemsToWatch.TryGetValue(item.ItemId, out var handler))
+                {
+                    handler(item);
+                }
+            }
+        }
+
 
         public void WriteToLog(string message, LogLevel level, bool isOnceOnly)
         {

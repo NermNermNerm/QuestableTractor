@@ -139,7 +139,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
             else if (n.Name == "Maru" && this.State == RestorationState.BringEngineToMaru && this.TryTakeItemsFromPlayer(ObjectIds.WorkingEngine))
             {
-                this.Spout(n, L("Wow!  I mean I have no idea what it does, but I'm sure it'll look cool doing it!$h#$b#You want me to install it in the tractor?  Sure, I'll do it.  I helped Seb haul it out of the mud.  He really did a great job polishing it up.#$b#Just give me a day or so, k?  And be sure to drive it up here sometime, I want to ride it around!$l"));
+                this.Spout(n, L("Wow!  I mean I have no idea what it does, but I'm sure it'll look cool doing it!$h#$b#You want me to install it in the tractor?  Sure, I'll do it.  I helped Seb haul it out of the mud.  He really did a great job polishing it up.#$b#Just give me a day or so, k?  And be sure to drive it up here sometime, I want to ride it around!$h"));
                 this.State = RestorationState.WaitForEngineInstall;
             }
         }
