@@ -371,7 +371,10 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         protected override void OnDayStartedQuestInProgress()
         {
-            this.State = this.AdvanceStateForDayPassing(this.State);
+            if (Game1.player == Game1.MasterPlayer)
+            {
+                this.State = this.AdvanceStateForDayPassing(this.State);
+            }
         }
 
         protected abstract TQuestState AdvanceStateForDayPassing(TQuestState oldState);
