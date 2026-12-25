@@ -48,7 +48,10 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 // but non-local players may have missed some action.
                 foreach (var controller in this.controllers.Where(c => c.IsStarted))
                 {
-                    controller.HandleStateChanged();
+                    if (controller.IsStarted)
+                    {
+                        controller.HandleStateChanged();
+                    }
                 }
             }
 
@@ -132,9 +135,9 @@ namespace NermNermNerm.Stardew.QuestableTractor
             Game1.player.questLog.RemoveWhere(q => q.modData.TryGetValue(QuestControllerModDataKey, out string? value) && value == controller.GetType().Name);
         }
 
-        public Quest? GetQuest(BaseQuestController controller)
+        public Quest? GetQuest(BaseQuestController controller, Farmer? f = null)
         {
-            return Game1.player.questLog.FirstOrDefault(q => q.modData.TryGetValue(QuestControllerModDataKey, out string? value) && value == controller.GetType().Name);
+            return (f ?? Game1.player).questLog.FirstOrDefault(q => q.modData.TryGetValue(QuestControllerModDataKey, out string? value) && value == controller.GetType().Name);
         }
 
         private void GameLoop_OneSecondUpdateTicked(object? sender, OneSecondUpdateTickedEventArgs e)

@@ -165,7 +165,23 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         public string questTitle { get => this.realQuest.questTitle; set => this.realQuest.questTitle = value; }
         public string questDescription { get => this.realQuest.questDescription; set => this.realQuest.questDescription = value; }
-        public string currentObjective { get => this.realQuest.currentObjective; set => this.realQuest.currentObjective = value; }
+        public string CurrentObjective
+        {
+            get => this.realQuest.currentObjective;
+            set
+            {
+                if (this.realQuest.currentObjective != value)
+                {
+                    if (!string.IsNullOrEmpty(this.realQuest.currentObjective))
+                    {
+                        // Quest title and objective are not sent over the wire from the host, and so are empty.
+                        this.Controller.AddQuestProgressChatMessage();
+                    }
+                    this.realQuest.currentObjective = value;
+                }
+            }
+        }
+
         public void MarkAsViewed() => this.realQuest.MarkAsViewed();
 
         public virtual void WriteToLog(string message, StardewModdingAPI.LogLevel level, bool isOnceOnly)

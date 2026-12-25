@@ -108,6 +108,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     break;
                 case RestorationState.Complete:
                     this.AddMailIfCorrectPlayer(MailKeys.TractorDoneMail);
+                    this.StopMonitoringInventoryFor(ObjectIds.BustedEngine);
+                    this.StopMonitoringInventoryFor(ObjectIds.WorkingEngine);
                     break;
             }
         }
@@ -126,6 +128,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
         protected override void OnDayStartedQuestInProgress()
         {
             base.OnDayStartedQuestInProgress();
+            this.MonitorInventoryForItem(ObjectIds.BustedEngine, i => this.JoinQuest());
+            this.MonitorInventoryForItem(ObjectIds.WorkingEngine, i => this.JoinQuest());
 
             // Ensure the tractor is placed -- only the main player does this as it's a map edit.
             if (Game1.player.IsMainPlayer)

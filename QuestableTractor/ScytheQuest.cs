@@ -179,31 +179,31 @@ namespace NermNermNerm.Stardew.QuestableTractor
             switch (this.State.Progress)
             {
                 case ScytheQuestStateProgress.NoCluesYet:
-                    this.currentObjective = L("Ask the people in town about this thing.");
+                    this.CurrentObjective = L("Ask the people in town about this thing.");
                     break;
                 case ScytheQuestStateProgress.MissingParts:
-                    this.currentObjective = L("It seems some parts are missing, but I know there's nothing else out there in that field, at least not that's easy to see.  Maybe somebody else who noses around the farm would know about it.");
+                    this.CurrentObjective = L("It seems some parts are missing, but I know there's nothing else out there in that field, at least not that's easy to see.  Maybe somebody else who noses around the farm would know about it.");
                     break;
                 case ScytheQuestStateProgress.JasAndVincentFingered:
                     if (!this.State.JasTradeKnown || !this.State.VincentTradeKnown)
                     {
-                        this.currentObjective = L("Ask Jas and Vincent about the harvester");
+                        this.CurrentObjective = L("Ask Jas and Vincent about the harvester");
                     }
                     else if (this.State.JasPartGot && this.State.VincentPartGot)
                     {
-                        this.currentObjective = L("Fix the scythe attachment (HINT: craft it from the parts)");
+                        this.CurrentObjective = L("Fix the scythe attachment (HINT: craft it from the parts)");
                     }
                     else if (this.State.JasTradeKnown && this.State.VincentTradeKnown)
                     {
-                        this.currentObjective = L("Get a 'shiny thing' for Jas (perhaps a gem?) and 3 big bugs for Vincent.  (Hm.  The bugs in the mines seem TOO big...  Maybe a lobster?  Hm.  Again maybe too big...)");
+                        this.CurrentObjective = L("Get a 'shiny thing' for Jas (perhaps a gem?) and 3 big bugs for Vincent.  (Hm.  The bugs in the mines seem TOO big...  Maybe a lobster?  Hm.  Again maybe too big...)");
                     }
                     else
                     {
-                        this.currentObjective = L("Find a way to get the kids to give me the parts");
+                        this.CurrentObjective = L("Find a way to get the kids to give me the parts");
                     }
                     break;
                 case ScytheQuestStateProgress.InstallPart:
-                    this.currentObjective = L("Take the fixed scythe attachment to the tractor garage.");
+                    this.CurrentObjective = L("Take the fixed scythe attachment to the tractor garage.");
                     break;
             }
         }

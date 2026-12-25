@@ -31,7 +31,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         public sealed override BaseQuest CreateQuest(Quest realQuest) => this.CreatePartQuest(realQuest);
 
-        protected new TractorPartQuest<TQuestState>? GetQuest() => (TractorPartQuest<TQuestState>?)base.GetQuest();
+        protected new TractorPartQuest<TQuestState>? GetQuest(Farmer? farmer = null) => (TractorPartQuest<TQuestState>?)base.GetQuest(farmer);
 
         protected abstract TractorPartQuest<TQuestState> CreatePartQuest(Quest realQuest);
 

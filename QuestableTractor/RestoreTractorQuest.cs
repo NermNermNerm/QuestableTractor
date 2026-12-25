@@ -27,49 +27,49 @@ namespace NermNermNerm.Stardew.QuestableTractor
             switch (this.State)
             {
                 case RestorationState.TalkToLewis:
-                    this.currentObjective = L("Talk to mayor Lewis");
+                    this.CurrentObjective = L("Talk to mayor Lewis");
                     break;
 
                 case RestorationState.TalkToSebastian:
-                    this.currentObjective = L("Ask Sebastian to help restore the tractor");
+                    this.CurrentObjective = L("Ask Sebastian to help restore the tractor");
                     break;
 
                 case RestorationState.TalkToLewisAgain:
-                    this.currentObjective = L("Welp, Sebastian was a bust.  Maybe Mayor Lewis knows somebody else who could be more helpful.");
+                    this.CurrentObjective = L("Welp, Sebastian was a bust.  Maybe Mayor Lewis knows somebody else who could be more helpful.");
                     break;
 
                 case RestorationState.WaitingForMailFromRobinDay1:
                 case RestorationState.WaitingForMailFromRobinDay2:
-                    this.currentObjective = L("Wait for Lewis to work his magic");
+                    this.CurrentObjective = L("Wait for Lewis to work his magic");
                     break;
 
                 case RestorationState.BuildTractorGarage:
-                    this.currentObjective = L("Have Robin build a garage (buy it from her shop).");
+                    this.CurrentObjective = L("Have Robin build a garage (buy it from her shop).");
                     break;
 
                 case RestorationState.WaitingForSebastianDay1:
                 case RestorationState.WaitingForSebastianDay2:
-                    this.currentObjective = L("Sebastian promised to get on the job right after the barn got built.  Hopefully he's actually on the case.");
+                    this.CurrentObjective = L("Sebastian promised to get on the job right after the barn got built.  Hopefully he's actually on the case.");
                     break;
 
                 case RestorationState.TalkToWizard:
-                    this.currentObjective = L("Ask for help with the strange tractor motor.");
+                    this.CurrentObjective = L("Ask for help with the strange tractor motor.");
                     break;
 
                 case RestorationState.BringStuffToForest:
-                    this.currentObjective = LF($"Put the engine, 20 sap, 5 mixed seeds and an aquamarine in a chest in the secret woods.");
+                    this.CurrentObjective = LF($"Put the engine, 20 sap, 5 mixed seeds and an aquamarine in a chest in the secret woods.");
                     break;
 
                 case RestorationState.BringEngineToSebastian:
-                    this.currentObjective = L("Hopefully the Junimo magic worked!  Get the engine out of the secret woods and bring it to Sebastian.");
+                    this.CurrentObjective = L("Hopefully the Junimo magic worked!  Get the engine out of the secret woods and bring it to Sebastian.");
                     break;
 
                 case RestorationState.BringEngineToMaru:
-                    this.currentObjective = L("Bring the engine to Maru to install.");
+                    this.CurrentObjective = L("Bring the engine to Maru to install.");
                     break;
 
                 case RestorationState.WaitForEngineInstall:
-                    this.currentObjective = L("Maru says that after the engine is installed, it should actually run!  Just have to wait a little bit longer...");
+                    this.CurrentObjective = L("Maru says that after the engine is installed, it should actually run!  Just have to wait a little bit longer...");
                     break;
             }
         }

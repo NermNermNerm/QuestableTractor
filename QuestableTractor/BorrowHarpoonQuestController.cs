@@ -58,6 +58,17 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 this.ApplyPatch();
             }
+
+            this.MonitorInventoryForItem(HarpoonToolId, i => this.JoinQuest());
+        }
+
+        protected override void OnStateChanged()
+        {
+            base.OnStateChanged();
+            if (this.State == BorrowHarpoonQuestState.Completed)
+            {
+                this.StopMonitoringInventoryFor(HarpoonToolId);
+            }
         }
 
         private void ApplyPatch()

@@ -84,24 +84,24 @@ namespace NermNermNerm.Stardew.QuestableTractor
             switch (this.State)
             {
                 case WatererQuestState.NoCluesYet:
-                    this.currentObjective = L("Ask the people in town about this thing.");
+                    this.CurrentObjective = L("Ask the people in town about this thing.");
                     break;
                 case WatererQuestState.RobinFingered:
-                    this.currentObjective = L("Ask Robin about this thing.");
+                    this.CurrentObjective = L("Ask Robin about this thing.");
                     break;
                 case WatererQuestState.MaruFingered:
                 case WatererQuestState.MaruFingeredByDemetrius:
-                    this.currentObjective = L("Take it to Maru to see if she'll fix it.");
+                    this.CurrentObjective = L("Take it to Maru to see if she'll fix it.");
                     break;
                 case WatererQuestState.GetGoldBars:
-                    this.currentObjective = LF($"Bring the watering can and {goldBarCount} gold bars to Maru.");
+                    this.CurrentObjective = LF($"Bring the watering can and {goldBarCount} gold bars to Maru.");
                     break;
                 case WatererQuestState.WaitForMaruDay1:
                 case WatererQuestState.WaitForMaruDay2:
-                    this.currentObjective = L("Just gotta wait - should be in the mail any day now.");
+                    this.CurrentObjective = L("Just gotta wait - should be in the mail any day now.");
                     break;
                 case WatererQuestState.InstallPart:
-                    this.currentObjective = L("Bring the fixed waterer to the garage.");
+                    this.CurrentObjective = L("Bring the fixed waterer to the garage.");
                     break;
             }
         }

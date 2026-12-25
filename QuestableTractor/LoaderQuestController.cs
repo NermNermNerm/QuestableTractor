@@ -92,13 +92,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             base.OnStateChanged();
 
-            if (this.OverallQuestState == OverallQuestState.InProgress)
-            {
-                return;
-            }
-
             this.InvalidateGarbageCanData(); // <- overkill, but safe.
-
             if (this.State == LoaderQuestState.LinusSniffing5)
             {
                 this.AddMailIfCorrectPlayer(MailKeys.LinusFoundShoes);
@@ -118,6 +112,15 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 this.StopMonitoringInventoryFor(ObjectIds.AlexesOldShoe);
                 this.StopMonitoringInventoryFor(ObjectIds.DisguisedShoe);
+            }
+
+            if (this.State == LoaderQuestState.PickUpLoader)
+            {
+                this.EnsureSomebodyIsOnTheQuest();
+                if (this.IsOnQuest())
+                {
+                    Game1.addHUDMessage(new HUDMessage(L("Clint should be done fixing the loader by now.")) { noIcon = true });
+                }
             }
         }
 

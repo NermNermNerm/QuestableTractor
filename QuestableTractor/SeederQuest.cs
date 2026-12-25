@@ -132,41 +132,41 @@ namespace NermNermNerm.Stardew.QuestableTractor
             switch (this.State)
             {
                 case SeederQuestState.GotPart:
-                    this.currentObjective = L("Hm.  I wonder what I should do.  I certainly can't fix it, and it'd cost a fortune to send it to Zuzu city.");
+                    this.CurrentObjective = L("Hm.  I wonder what I should do.  I certainly can't fix it, and it'd cost a fortune to send it to Zuzu city.");
                     break;
                 case SeederQuestState.GeorgePestered:
-                    this.currentObjective = L("Talking to George didn't go well.  I'm going to have to find a different angle.");
+                    this.CurrentObjective = L("Talking to George didn't go well.  I'm going to have to find a different angle.");
                     break;
                 case SeederQuestState.GetEvelynOnSide:
-                    this.currentObjective = LF($"Get Evelyn to help (Talk to her after getting her to {evelynWillingToHelpLevel} hearts)");
+                    this.CurrentObjective = LF($"Get Evelyn to help (Talk to her after getting her to {evelynWillingToHelpLevel} hearts)");
                     break;
                 case SeederQuestState.WaitForEvelyn:
-                    this.currentObjective = L("Granny said she'll think about it.  I guess we'll wait to hear from her.");
+                    this.CurrentObjective = L("Granny said she'll think about it.  I guess we'll wait to hear from her.");
                     break;
                 case SeederQuestState.TalkToAlex1:
-                    this.currentObjective = L("Granny's mail said I should gain Alex's trust (2 hearts) and try and talk him into it.");
+                    this.CurrentObjective = L("Granny's mail said I should gain Alex's trust (2 hearts) and try and talk him into it.");
                     break;
                 case SeederQuestState.GetHaleyOnSide:
-                    this.currentObjective = L("Alex still seems resistant to the idea.  Maybe I need to get somebody else to give me another angle.");
+                    this.CurrentObjective = L("Alex still seems resistant to the idea.  Maybe I need to get somebody else to give me another angle.");
                     break;
                 case SeederQuestState.WaitForHaleyDay1:
-                    this.currentObjective = L("Wait for Haley to cajole Alex into helping.");
+                    this.CurrentObjective = L("Wait for Haley to cajole Alex into helping.");
                     break;
                 case SeederQuestState.TalkToAlex2:
-                    this.currentObjective = L("Talk to Alex");
+                    this.CurrentObjective = L("Talk to Alex");
                     break;
                 case SeederQuestState.GiveAlexStuff:
-                    this.currentObjective = LF($"Bring Alex the old seeder and {ironBarCount} iron bars");
+                    this.CurrentObjective = LF($"Bring Alex the old seeder and {ironBarCount} iron bars");
                     break;
                 case SeederQuestState.WaitForAlexDay1:
                 case SeederQuestState.WaitForAlexDay2:
-                    this.currentObjective = L("Hopefully Alex and George are getting on with it.  Alex said he'd send mail when it's working.");
+                    this.CurrentObjective = L("Hopefully Alex and George are getting on with it.  Alex said he'd send mail when it's working.");
                     break;
                 case SeederQuestState.GetPartFromGeorge:
-                    this.currentObjective = L("Alex's mail says the seeder is done and I just need to get it from George.");
+                    this.CurrentObjective = L("Alex's mail says the seeder is done and I just need to get it from George.");
                     break;
                 case SeederQuestState.InstallPart:
-                    this.currentObjective = L("Bring the fixed seeder to the tractor garage.");
+                    this.CurrentObjective = L("Bring the fixed seeder to the tractor garage.");
                     break;
             }
         }

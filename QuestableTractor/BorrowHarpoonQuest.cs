@@ -19,13 +19,13 @@ namespace NermNermNerm.Stardew.QuestableTractor
             switch (this.State)
             {
                 case BorrowHarpoonQuestState.GetThePole:
-                    this.currentObjective = L("Go find Willy in his shop");
+                    this.CurrentObjective = L("Go find Willy in his shop");
                     break;
                 case BorrowHarpoonQuestState.CatchTheBigOne:
-                    this.currentObjective = L("Use Willy's harpoon to haul in whatever's at the bottom of the pond");
+                    this.CurrentObjective = L("Use Willy's harpoon to haul in whatever's at the bottom of the pond");
                     break;
                 case BorrowHarpoonQuestState.ReturnThePole:
-                    this.currentObjective = L("Give the Harpoon back to Willy");
+                    this.CurrentObjective = L("Give the Harpoon back to Willy");
                     break;
             }
         }

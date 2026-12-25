@@ -24,36 +24,36 @@ namespace NermNermNerm.Stardew.QuestableTractor
             switch (this.State)
             {
                 case LoaderQuestState.TalkToClint:
-                    this.currentObjective = L("This looks like a the sort of thing a blacksmith could fix.");
+                    this.CurrentObjective = L("This looks like a the sort of thing a blacksmith could fix.");
                     break;
                 case LoaderQuestState.FindSomeShoes:
-                    this.currentObjective = L("Somehow I've been railroaded into finding Clint some new shoes.  Maybe some of the younger townspeople know where I could get some for cheap.");
+                    this.CurrentObjective = L("Somehow I've been railroaded into finding Clint some new shoes.  Maybe some of the younger townspeople know where I could get some for cheap.");
                     break;
                 case LoaderQuestState.SnagAlexsOldShoes:
-                    this.currentObjective = L("Somehow I've been maneuvered into finding Clint some new shoes.  Alex wears the same shoe size and tosses out shoes regularly...  Hm...  Ew...  Hm...");
+                    this.CurrentObjective = L("Somehow I've been maneuvered into finding Clint some new shoes.  Alex wears the same shoe size and tosses out shoes regularly...  Hm...  Ew...  Hm...");
                     break;
                 case LoaderQuestState.LinusSniffing1:
                 case LoaderQuestState.LinusSniffing2:
                 case LoaderQuestState.LinusSniffing3:
                 case LoaderQuestState.LinusSniffing4:
                 case LoaderQuestState.LinusSniffing5:
-                    this.currentObjective = L("I've got Linus recruited to look out for shoes in Alex's trash can, but he warns me that there's something else that might be looking as well...  Who could that be?");
+                    this.CurrentObjective = L("I've got Linus recruited to look out for shoes in Alex's trash can, but he warns me that there's something else that might be looking as well...  Who could that be?");
                     break;
                 case LoaderQuestState.DisguiseTheShoes:
-                    this.currentObjective = L("Somehow I need to disguise these shoes so that Alex doesn't recognize them...  And maybe do something about that smudge.  Perhaps Sam or Sebastian would loan me some shoe polish.");
+                    this.CurrentObjective = L("Somehow I need to disguise these shoes so that Alex doesn't recognize them...  And maybe do something about that smudge.  Perhaps Sam or Sebastian would loan me some shoe polish.");
                     break;
                 case LoaderQuestState.GiveShoesToClint:
-                    this.currentObjective = L("Give the shoes and the old loader to Clint");
+                    this.CurrentObjective = L("Give the shoes and the old loader to Clint");
                     break;
                 case LoaderQuestState.InstallTheLoader:
-                    this.currentObjective = L("Take the fixed loader attachment to the tractor garage.");
+                    this.CurrentObjective = L("Take the fixed loader attachment to the tractor garage.");
                     break;
                 case LoaderQuestState.WaitForClint1:
                 case LoaderQuestState.WaitForClint2:
-                    this.currentObjective = L("Wait for Clint to finish repairing the loader.");
+                    this.CurrentObjective = L("Wait for Clint to finish repairing the loader.");
                     break;
                 case LoaderQuestState.PickUpLoader:
-                    this.currentObjective = L("Clint should be done repairing the loader by now.");
+                    this.CurrentObjective = L("Clint should be done repairing the loader by now.");
                     break;
             }
         }

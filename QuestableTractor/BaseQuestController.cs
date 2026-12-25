@@ -5,6 +5,7 @@ using StardewValley;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
+using StardewValley.Menus;
 using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
@@ -224,7 +225,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
             this.RawQuestState ??= this.InitialQuestState;
 
-            var realQuest = new Quest();
+            var realQuest = new Quest { canBeCancelled = { Value = true } };
             var quest = this.CreateQuest(realQuest);
             quest.SetObjective();
             this.Mod.QuestControllers.AddQuestToPlayersLog(this, realQuest);
@@ -235,15 +236,15 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// <summary>
         ///   Gets a BaseQuest object for this quest if the player is on it, else it returns null.
         /// </summary>
-        protected BaseQuest? GetQuest()
+        protected BaseQuest? GetQuest(Farmer? farmer = null)
         {
-            var realQuest = this.Mod.QuestControllers.GetQuest(this);
+            var realQuest = this.Mod.QuestControllers.GetQuest(this, farmer);
             return realQuest is null ? null : this.CreateQuest(realQuest);
         }
 
-        public bool IsOnQuest()
+        public bool IsOnQuest(Farmer? farmer = null)
         {
-            return this.GetQuest() is not null;
+            return this.GetQuest(farmer) is not null;
         }
 
 
@@ -263,6 +264,31 @@ namespace NermNermNerm.Stardew.QuestableTractor
             else
             {
                 quest.SetObjective();
+            }
+        }
+
+        public void AddQuestProgressChatMessage()
+        {
+            var quest = this.GetQuest();
+            if (Game1.timeOfDay != 600 && quest is not null)
+            {
+                Game1.getFarm().modData.TryGetValue(this.LastTouchedModDataKey, out string? playerWhoDidIt);
+                if (playerWhoDidIt != Game1.player.Name)
+                {
+                    string message = this.IsComplete
+                        ? LF($"{playerWhoDidIt} completed the '{quest.questTitle}' quest!")
+                        : LF($"{playerWhoDidIt} made progress on the '{quest.questTitle}' quest!");
+
+                    Game1.chatBox.addInfoMessage(message);
+                }
+            }
+        }
+
+        protected void EnsureSomebodyIsOnTheQuest()
+        {
+            if (Game1.player.IsMainPlayer && !Game1.getOnlineFarmers().Any(this.IsOnQuest))
+            {
+                this.JoinQuest();
             }
         }
 
@@ -301,7 +327,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
             if (Game1.player.Name == lastActivePlayer
                 || (Game1.player == Game1.MasterPlayer && !Game1.getOnlineFarmers().Any(f => f.Name == lastActivePlayer)))
             {
-                Game1.player.mailbox.Add(mailKey);
+                if (!Game1.player.hasOrWillReceiveMail(mailKey))
+                {
+                    this.JoinQuest();
+                    Game1.player.mailbox.Add(mailKey);
+                }
             }
         }
 
