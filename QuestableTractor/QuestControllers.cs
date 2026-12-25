@@ -5,6 +5,7 @@ using HarmonyLib;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
+using StardewModdingAPI.Utilities;
 using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.Quests;
@@ -19,7 +20,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         private readonly ModEntry mod;
         private const string QuestControllerModDataKey = "QuestableTractorMod.Controller";
         private bool hasHarmonyPatchBeenInstalled = false;
-        private Dictionary<string, string> lastRecordedState = [];
+        private readonly PerScreen<Dictionary<string, string>?> lastRecordedState = new();
         private readonly Dictionary<string, Action<Item>> itemsToWatch = [];
         private bool isWatchingInventory;
 
@@ -72,12 +73,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
             // Game1.getFarm().modData.OnValueTargetUpdated += ... was tried, but it didn't reliably
             // occur after modData was changed.  So we're doing some low-budget shenanigans in OneSecondTicked
             // to simulate the effect.
-            this.lastRecordedState.Clear();
+            this.lastRecordedState.Value ??= new();
+            this.lastRecordedState.Value.Clear();
             var farmModData = Game1.getFarm().modData;
             foreach (var controller in this.controllers)
             {
                 farmModData.TryGetValue(controller.ModDataKey, out string? currentValue);
-                this.lastRecordedState[controller.ModDataKey] = currentValue;
+                this.lastRecordedState.Value ??= new();
+                this.lastRecordedState.Value[controller.ModDataKey] = currentValue;
             }
         }
 
@@ -153,7 +156,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 // vv - Needed (or perhaps just "one way to do it") because when a new game is started, 'HasLoadedGame' will be true
                 //      while the intro event is playing, and the SaveLoaded event only fires when the intros are done playing.
-                this.lastRecordedState.Clear();
+                this.lastRecordedState.Value ??= new();
+                this.lastRecordedState.Value.Clear();
                 return;
             }
 
@@ -179,16 +183,17 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
 
             var farmModData = Game1.getFarm().modData;
+            this.lastRecordedState.Value ??= new();
             foreach (var controller in this.controllers)
             {
-                this.lastRecordedState.TryGetValue(controller.ModDataKey, out string? oldValue);
+                this.lastRecordedState.Value.TryGetValue(controller.ModDataKey, out string? oldValue);
                 farmModData.TryGetValue(controller.ModDataKey, out string? newValue);
                 if (oldValue != newValue)
                 {
                     farmModData.TryGetValue(controller.LastTouchedModDataKey, out string? byWhom);
-                    this.LogWarning($"FarmModData for '{controller.ModDataKey}' changed: '{oldValue}'=>'{newValue}' by '{byWhom}')");
+                    this.LogWarning($"{Game1.player!.Name} - FarmModData for '{controller.ModDataKey}' changed: '{oldValue}'=>'{newValue}' by '{byWhom}')");
                     controller.HandleStateChanged();
-                    this.lastRecordedState[controller.ModDataKey] = newValue;
+                    this.lastRecordedState.Value[controller.ModDataKey] = newValue;
                 }
             }
         }
