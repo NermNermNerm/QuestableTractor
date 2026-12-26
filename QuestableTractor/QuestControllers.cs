@@ -95,7 +95,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 if (Game1.player.modData.TryGetValue(controller.ModDataKey, out string? value))
                 {
-                    Game1.getFarm().modData[controller.ModDataKey] = value;
+                    Game1.getFarm().modData[controller.ModDataKey] = Game1.player.Name + "\n" + value;
                     if (value != BaseQuestController.QuestCompleteStateMagicWord)
                     {
                         controller.JoinQuest();
@@ -190,10 +190,12 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 farmModData.TryGetValue(controller.ModDataKey, out string? newValue);
                 if (oldValue != newValue)
                 {
-                    farmModData.TryGetValue(controller.LastTouchedModDataKey, out string? byWhom);
-                    this.LogWarning($"{Game1.player!.Name} - FarmModData for '{controller.ModDataKey}' changed: '{oldValue}'=>'{newValue}' by '{byWhom}')");
+                    this.lastRecordedState.Value[controller.ModDataKey] = newValue!;
+
+                    oldValue = (oldValue ?? "").Replace("\n", ":");
+                    newValue = (newValue ?? "").Replace("\n", ":");
+                    this.LogWarning($"{Game1.player!.Name} observed change of '{controller.ModDataKey}': '{oldValue}'=>'{newValue}')");
                     controller.HandleStateChanged();
-                    this.lastRecordedState.Value[controller.ModDataKey] = newValue;
                 }
             }
         }

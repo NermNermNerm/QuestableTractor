@@ -94,12 +94,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         private void OnGameLoopOnSaveLoaded(object? o, SaveLoadedEventArgs saveLoadedEventArgs)
         {
-            this.UpdateTractorModConfig();
             BaseQuest.ClearOldNews();
 
             this.QuestControllers.HandleSaveLoaded();
+            this.UpdateTractorModConfig();
         }
-
 
         private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
         {

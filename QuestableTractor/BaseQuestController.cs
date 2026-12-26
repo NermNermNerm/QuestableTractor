@@ -34,8 +34,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         public abstract string ModDataKey { get; }
 
-        public string LastTouchedModDataKey => this.ModDataKey + "_lastTouchedBy";
-
         public bool IsStarted => this.OverallQuestState != OverallQuestState.NotStarted;
         public bool IsComplete => this.OverallQuestState == OverallQuestState.Completed;
 
@@ -114,8 +112,9 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             get
             {
-                Game1.getFarm().modData.TryGetValue(this.ModDataKey, out string storedValue);
-                return storedValue;
+                Game1.getFarm().modData.TryGetValue(this.ModDataKey, out string? oldValuePair);
+                string[] pair = (oldValuePair ?? "").Split('\n', 2);
+                return pair.Length == 2 ? pair[1] : null;
             }
             set
             {
@@ -124,14 +123,29 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     throw new InvalidOperationException(I("RawQuestState should never be set to null"));
                 }
 
-                Game1.getFarm().modData.TryGetValue(this.ModDataKey, out string? oldValue);
-                Game1.getFarm().modData[this.ModDataKey] = value;
-                this.LogTrace($"Farm.ModData[{this.ModDataKey}] set to '{value}'");
-                if (value != oldValue && Game1.timeOfDay != 600) // If it's 6AM, that's OnDayStart event talking
+                Game1.getFarm().modData.TryGetValue(this.ModDataKey, out string? oldValuePair);
+                string[] pair = (oldValuePair ?? "").Split('\n', 2);
+                (string? oldSetter, string? oldValue) = pair.Length == 2 ? (pair[0], pair[1]) : (null, null);
+
+                if (oldValue == value)
                 {
-                    Game1.getFarm().modData[this.LastTouchedModDataKey] = Game1.player.Name;
-                    this.LogTrace($"Farm.ModData[{this.LastTouchedModDataKey}] set to '{Game1.player.Name}'");
+                    this.LogTrace($"{this.ModDataKey} is being set to '{value}', but it's already set to that.");
+                    return;
                 }
+
+                this.LogTrace($"Farm.ModData[{this.ModDataKey}] set to '{value}'");
+                string newSetter = (!string.IsNullOrEmpty(oldSetter) && Game1.timeOfDay == 600) ? oldSetter : Game1.player.Name;
+                Game1.getFarm().modData[this.ModDataKey] = newSetter + "\n" + value;
+            }
+        }
+
+        private string? PlayerNameOfLastSetter
+        {
+            get
+            {
+                Game1.getFarm().modData.TryGetValue(this.ModDataKey, out string? oldValuePair);
+                string[] pair = (oldValuePair ?? "").Split('\n', 2);
+                return pair.Length == 2 ? pair[0] : null;
             }
         }
 
@@ -249,7 +263,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             var quest = this.GetQuest();
             if (Game1.timeOfDay != 600 && quest is not null)
             {
-                Game1.getFarm().modData.TryGetValue(this.LastTouchedModDataKey, out string? playerWhoDidIt);
+                string? playerWhoDidIt = this.PlayerNameOfLastSetter;
                 if (playerWhoDidIt != Game1.player.Name)
                 {
                     string message = this.IsComplete
@@ -300,7 +314,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// </remarks>
         protected void AddMailIfCorrectPlayer(string mailKey)
         {
-            Game1.getFarm().modData.TryGetValue(this.LastTouchedModDataKey, out string? lastActivePlayer);
+            string? lastActivePlayer = this.PlayerNameOfLastSetter;
             if (Game1.player.Name == lastActivePlayer
                 || (Game1.player == Game1.MasterPlayer && !Game1.getOnlineFarmers().Any(f => f.Name == lastActivePlayer)))
             {
