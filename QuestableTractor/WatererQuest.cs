@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using StardewValley;
 using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
@@ -21,7 +20,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         protected override void CheckIfComplete(NPC n, Item? item)
         {
             bool itemIsWaterer = item?.ItemId == ObjectIds.BustedWaterer;
-            if ((itemIsWaterer || this.State == WatererQuestState.NoCluesYet) && new string[] { "Clint", "Pierre", "Abigail", "Pam", "Marnie", "Linus", "Gus", "George", "Caroline" }.Contains(n.Name))
+            if ((itemIsWaterer || this.State == WatererQuestState.NoCluesYet) && new[] { "Clint", "Pierre", "Abigail", "Pam", "Marnie", "Gus", "George", "Caroline" }.Contains(n.Name))
             {
                 this.Spout(n, L("Oh, that isn't...  It is!  It's your grandpa's legendary irrigation attachment!  And you *fished* it up you say?  Hah!  Well you would'a had to, wouldn'tya!$1#$b#. . . #$b#Sorry, I gotta compose myself.  You'll want to take this up to the mountain.  Show it to Robin, she can give you the first-hand account.$1#$b#It might not be safe to show it to Demetrius.  I think he's still working through the aftereffects...$s"));
 
@@ -98,10 +97,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     break;
                 case WatererQuestState.WaitForMaruDay1:
                 case WatererQuestState.WaitForMaruDay2:
+                case WatererQuestState.WaitForMaruGetMail:
                     this.CurrentObjective = L("Just gotta wait - should be in the mail any day now.");
                     break;
                 case WatererQuestState.InstallPart:
                     this.CurrentObjective = L("Bring the fixed waterer to the garage.");
+                    break;
+                case WatererQuestState.Complete:
+                default:
                     break;
             }
         }

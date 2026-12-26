@@ -109,7 +109,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         private void WatchInventoryForShoesIfNeeded()
         {
 
-            if (this.State is >= LoaderQuestState.FindSomeShoes and < LoaderQuestState.GiveShoesToClint)
+            if (this.State is >= LoaderQuestState.FindSomeShoes and <= LoaderQuestState.GiveShoesToClint)
             {
                 this.MonitorInventoryForItem(ObjectIds.AlexesOldShoe, this.OnPlayerGotOldShoes);
                 this.MonitorInventoryForItem(ObjectIds.DisguisedShoe, this.OnPlayerGotDisguisedShoes);
