@@ -18,10 +18,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         protected override SeederQuestState AdvanceStateForDayPassing(SeederQuestState oldState)
         {
-            if (oldState == SeederQuestState.WaitForAlexDay1)
-            {
-            }
-
             return oldState switch
             {
                 SeederQuestState.WaitForEvelyn => SeederQuestState.TalkToAlex1,
@@ -73,6 +69,15 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     Game1.player.mailbox.Add(MailKeys.GeorgeSeederMail);
                     Game1.getFarm().modData[ModDataKeys.SeederQuestGeorgeSentMail] = Game1.player.Name;
                 }
+            }
+        }
+
+        protected override void OnDayStartedQuestInProgress()
+        {
+            base.OnDayStartedQuestInProgress();
+            if (this.State == SeederQuestState.GetPartFromGeorge)
+            {
+                this.EnsureSomebodyIsOnTheQuest();
             }
         }
     }

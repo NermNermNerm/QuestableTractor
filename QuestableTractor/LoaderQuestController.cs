@@ -43,6 +43,15 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 this.RemoveShoesNearDwarf();
             }
 
+            if (this.State == LoaderQuestState.PickUpLoader)
+            {
+                this.EnsureSomebodyIsOnTheQuest();
+                if (this.IsOnQuest())
+                {
+                    Game1.addHUDMessage(new HUDMessage(L("Clint should be done fixing the loader by now.")) { noIcon = true });
+                }
+            }
+
             this.WatchInventoryForShoesIfNeeded();
         }
 
@@ -95,15 +104,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
 
             this.WatchInventoryForShoesIfNeeded();
-
-            if (this.State == LoaderQuestState.PickUpLoader)
-            {
-                this.EnsureSomebodyIsOnTheQuest();
-                if (this.IsOnQuest())
-                {
-                    Game1.addHUDMessage(new HUDMessage(L("Clint should be done fixing the loader by now.")) { noIcon = true });
-                }
-            }
         }
 
         private void WatchInventoryForShoesIfNeeded()
