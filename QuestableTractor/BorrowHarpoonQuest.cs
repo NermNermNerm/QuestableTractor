@@ -1,5 +1,5 @@
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -7,41 +7,39 @@ namespace NermNermNerm.Stardew.QuestableTractor
     internal partial class BorrowHarpoonQuest
         : BaseQuest<BorrowHarpoonQuestState>
     {
-        public BorrowHarpoonQuest(BorrowHarpoonQuestController controller)
-            : base(controller)
+        public BorrowHarpoonQuest(BorrowHarpoonQuestController controller, Quest realQuest)
+            : base(controller, realQuest)
         {
             this.questTitle = L("We need a bigger pole");
             this.questDescription = L("There's something big down at the bottom of the farm pond.  Maybe Willy can loan me something to help get it out.");
         }
 
-        protected override void SetObjective()
+        public override void SetObjective()
         {
             switch (this.State)
             {
                 case BorrowHarpoonQuestState.GetThePole:
-                    this.currentObjective = L("Go find Willy in his shop");
+                    this.CurrentObjective = L("Go find Willy in his shop");
                     break;
                 case BorrowHarpoonQuestState.CatchTheBigOne:
-                    this.currentObjective = L("Use Willy's harpoon to haul in whatever's at the bottom of the pond");
+                    this.CurrentObjective = L("Use Willy's harpoon to haul in whatever's at the bottom of the pond");
                     break;
                 case BorrowHarpoonQuestState.ReturnThePole:
-                    this.currentObjective = L("Give the Harpoon back to Willy");
+                    this.CurrentObjective = L("Give the Harpoon back to Willy");
                     break;
             }
         }
 
-        public override bool IsConversationPiece(Item item) => item.QualifiedItemId == BorrowHarpoonQuestController.HarpoonToolQiid;
+        protected override bool IsConversationPiece(Item item) => item.QualifiedItemId == BorrowHarpoonQuestController.HarpoonToolQiid;
 
-        public void LandedTheWaterer() => this.State = BorrowHarpoonQuestState.ReturnThePole;
-
-        public override void CheckIfComplete(NPC n, Item? item)
+        protected override void CheckIfComplete(NPC n, Item? item)
         {
             if (n.Name == "Willy" && this.State == BorrowHarpoonQuestState.ReturnThePole && this.TryTakeItemsFromPlayer(BorrowHarpoonQuestController.HarpoonToolQiid))
             {
                 this.Spout(n, L("Ya reeled that ol water tank on wheels in, did ya laddy!$3#$b#Aye I do believe this'll be the talk of the Stardrop for many Fridays to come!$1"));
                 Game1.player.changeFriendship(240, n);
                 n.doEmote(20); // hearts
-                this.questComplete();
+                this.Controller.MarkComplete();
             }
             else if (n.Name == "Willy" && this.State == BorrowHarpoonQuestState.GetThePole && Game1.player.currentLocation.Name == "FishShop")
             {

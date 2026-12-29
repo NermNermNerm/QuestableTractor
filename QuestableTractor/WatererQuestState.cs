@@ -9,6 +9,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
         GetGoldBars,
         WaitForMaruDay1,
         WaitForMaruDay2,
+        WaitForMaruGetMail,
         InstallPart,
         Complete,
     }

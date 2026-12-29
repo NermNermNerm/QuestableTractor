@@ -1,5 +1,5 @@
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -15,19 +15,19 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.EnsureInventory(ObjectIds.WorkingWaterer, this.OverallQuestState == OverallQuestState.InProgress && this.State == WatererQuestState.InstallPart);
         }
 
-        protected override WatererQuest CreatePartQuest() => new WatererQuest(this);
+        protected override WatererQuest CreatePartQuest(Quest realQuest) => new WatererQuest(this, realQuest);
 
         protected override string QuestCompleteMessage => L("Awesome!  You've now got a way to water your crops with your tractor!#$b#HINT: To use it, equip the watering can while on the tractor.");
 
-        protected override string ModDataKey => ModDataKeys.WateringQuestStatus;
+        public override string ModDataKey => ModDataKeys.WateringQuestStatus;
 
-        public override string WorkingAttachmentPartId => ObjectIds.WorkingWaterer;
+        protected override string WorkingAttachmentPartId => ObjectIds.WorkingWaterer;
 
         public override string BrokenAttachmentPartId => ObjectIds.BustedWaterer;
 
         public override string HintTopicConversationKey => ConversationKeys.WatererNotFound;
 
-        public override void AnnounceGotBrokenPart(Item brokenPart)
+        protected override void AnnounceGotBrokenPart(Item brokenPart)
         {
             // We want to act a lot differently than we do in the base class, as we got the item through fishing, holding it up would look dumb
             Spout(L("Whoah that was heavy!  Looks like an irrigator attachment for a tractor under all that mud!"));
@@ -35,14 +35,20 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         protected override WatererQuestState AdvanceStateForDayPassing(WatererQuestState oldState)
         {
-            if (oldState == WatererQuestState.WaitForMaruDay1)
+            return oldState switch
             {
-                Game1.player.mailForTomorrow.Add(MailKeys.WatererRepaired);
-                return WatererQuestState.WaitForMaruDay2;
-            }
-            else
+                WatererQuestState.WaitForMaruDay1 => WatererQuestState.WaitForMaruDay2,
+                WatererQuestState.WaitForMaruDay2 => WatererQuestState.WaitForMaruGetMail,
+                _ => oldState
+            };
+        }
+
+        protected override void OnStateChanged()
+        {
+            base.OnStateChanged();
+            if (this.State == WatererQuestState.WaitForMaruGetMail)
             {
-                return oldState;
+                this.AddMailIfCorrectPlayer(MailKeys.WatererRepaired);
             }
         }
     }

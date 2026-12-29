@@ -1,14 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
 using StardewValley;
+using StardewValley.Quests;
 
 namespace NermNermNerm.Stardew.QuestableTractor
 {
-    public abstract class BaseQuest : FakeQuest, ISimpleLog
+    public abstract class BaseQuest : ISimpleLog
     {
+        // TODO: Look at this.  static?  Does it even work?
         // Putting this implementation here denies a few other usages, and it also means that our suppressions are
         //  tied to the quest, and thus get tossed out every day.  I can't say if that's a bug or a feature right now.
-        private static HashSet<string> oldNews = new HashSet<string>();
+        private static readonly HashSet<string> oldNews = new HashSet<string>();
 
         /// <summary>
         ///   Hacky way to know if the call to <see cref="CheckIfComplete(NPC, Item?)"/> resulted in a call to <see cref="Spout"/>.
@@ -21,10 +23,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// </summary>
         private bool isHeldItemRelatedToQuest;
 
-        protected BaseQuest(BaseQuestController controller)
+        private readonly Quest realQuest;
+
+        public Quest RealQuest => this.realQuest;
+
+        protected BaseQuest(BaseQuestController controller, Quest realQuest)
         {
             this.Controller = controller;
-            this.SetObjective();
+            this.realQuest = realQuest;
         }
 
         /// <summary>
@@ -35,7 +41,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             oldNews.Clear();
         }
 
-        public BaseQuestController Controller { get; }
+        protected BaseQuestController Controller { get; }
 
         /// <summary>
         ///  Called on either actual or possible interaction with an NPC that could have bearing on a quest.
@@ -57,8 +63,19 @@ namespace NermNermNerm.Stardew.QuestableTractor
         ///   isQuest property is true, a false return value will trigger a "Wrong person" error to show up in the HUD.
         ///  </para>
         /// </returns>
-        public sealed override bool checkIfComplete(NPC n, Item? item, bool probe)
+        public bool checkIfComplete(NPC n, Item? item, bool probe)
         {
+            // TODO: The name (including its odd capitalization) is a reflection of the old SDV method of the same
+            //  name, which was really janky.
+            // TODO: Look into this more closely, particularly w/r/t 'probe'.  The idea is that you can hover
+            //  over the NPC with your mouse and the item selected and tell if they'll be interested in talking
+            //  about that item.  Not sure if the game really does that right.
+            //
+            // What's especially odd is that Quest.OnNpcSocialized can be called even if the player is holding an
+            // item.  This mod has code in it to look at the player's held item, whether or not item is anything.
+            // My guess at this point is that we can go ahead and call our own methods with item set to the player's
+            // heldItem, and disregard the 'item' coming in here unless it's a probe.
+
             if (probe)
             {
                 return item is not null && this.IsConversationPiece(item);
@@ -80,25 +97,19 @@ namespace NermNermNerm.Stardew.QuestableTractor
             return this.didNpcTalk;
         }
 
+        protected abstract void CheckIfComplete(NPC n, Item? item);
+
         /// <summary>
         ///   Returns true if the player holding the item indicates that the player wants to talk about this quest.
         /// </summary>
-        public abstract bool IsConversationPiece(Item item);
-
-        public abstract void CheckIfComplete(NPC n, Item? item);
-
-        public override void questComplete()
-        {
-            this.Controller.RawQuestState = BaseQuestController.QuestCompleteStateMagicWord;
-            base.questComplete();
-        }
+        protected abstract bool IsConversationPiece(Item item);
 
         public void IndicateQuestHasMadeProgress()
         {
-            Game1.playSound("questcomplete"); // Note documentation suggests its for quest complete and "journal update".  That's what we are using it for.
+            Game1.playSound("questcomplete"); // Note documentation suggests it's for quest complete and "journal update".  That's what we are using it for.
         }
 
-        protected abstract void SetObjective();
+        public abstract void SetObjective();
 
         public void Spout(NPC n, string message)
         {
@@ -108,7 +119,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 Game1.DrawDialogue(new Dialogue(n, null, message));
             }
         }
-
 
         public void Spout(string message) => BaseQuestController.Spout(message);
 
@@ -148,6 +158,32 @@ namespace NermNermNerm.Stardew.QuestableTractor
             return true;
         }
 
+        public void SetDisplayAsNew()
+        {
+            this.realQuest.showNew.Value = true;
+        }
+
+        public string questTitle { get => this.realQuest.questTitle; set => this.realQuest.questTitle = value; }
+        public string questDescription { get => this.realQuest.questDescription; set => this.realQuest.questDescription = value; }
+        public string CurrentObjective
+        {
+            get => this.realQuest.currentObjective;
+            set
+            {
+                if (this.realQuest.currentObjective != value)
+                {
+                    if (!string.IsNullOrEmpty(this.realQuest.currentObjective))
+                    {
+                        // Quest title and objective are not sent over the wire from the host, and so are empty.
+                        this.Controller.AddQuestProgressChatMessage();
+                    }
+                    this.realQuest.currentObjective = value;
+                }
+            }
+        }
+
+        public void MarkAsViewed() => this.realQuest.MarkAsViewed();
+
         public virtual void WriteToLog(string message, StardewModdingAPI.LogLevel level, bool isOnceOnly)
             => this.Controller.WriteToLog(message, level, isOnceOnly);
     }
@@ -155,14 +191,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
     public abstract class BaseQuest<TState> : BaseQuest
         where TState : struct
     {
-        public BaseQuest(BaseQuestController<TState> controller) : base(controller) { }
+        protected BaseQuest(BaseQuestController<TState> controller, Quest realQuest) : base(controller, realQuest) { }
 
-        public new BaseQuestController<TState> Controller => (BaseQuestController<TState>)base.Controller;
+        protected new BaseQuestController<TState> Controller => (BaseQuestController<TState>)base.Controller;
 
         public TState State
         {
             get => this.Controller.State;
-            set
+            protected set
             {
                 if (!this.State.Equals(value))
                 {

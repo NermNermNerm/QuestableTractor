@@ -1,6 +1,6 @@
 using System.Linq;
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -10,71 +10,71 @@ namespace NermNermNerm.Stardew.QuestableTractor
     {
         private bool hasDoneStatusCheckToday = false;
 
-        public RestoreTractorQuest()
-            : base(ModEntry.Instance.RestoreTractorQuestController)
+        public RestoreTractorQuest(Quest realQuest)
+            : base(ModEntry.Instance.RestoreTractorQuestController, realQuest)
         {
             this.questTitle = L("Investigate the tractor");
             this.questDescription = L("There's a rusty old tractor in the fields; it sure would be nice if it could be restored.  Perhaps the townspeople can help.");
         }
 
-        public override bool IsConversationPiece(Item item)
+        protected override bool IsConversationPiece(Item item)
         {
             return item?.ItemId == ObjectIds.BustedEngine || item?.ItemId == ObjectIds.WorkingEngine;
         }
 
-        protected override void SetObjective()
+        public override void SetObjective()
         {
             switch (this.State)
             {
                 case RestorationState.TalkToLewis:
-                    this.currentObjective = L("Talk to mayor Lewis");
+                    this.CurrentObjective = L("Talk to mayor Lewis");
                     break;
 
                 case RestorationState.TalkToSebastian:
-                    this.currentObjective = L("Ask Sebastian to help restore the tractor");
+                    this.CurrentObjective = L("Ask Sebastian to help restore the tractor");
                     break;
 
                 case RestorationState.TalkToLewisAgain:
-                    this.currentObjective = L("Welp, Sebastian was a bust.  Maybe Mayor Lewis knows somebody else who could be more helpful.");
+                    this.CurrentObjective = L("Welp, Sebastian was a bust.  Maybe Mayor Lewis knows somebody else who could be more helpful.");
                     break;
 
                 case RestorationState.WaitingForMailFromRobinDay1:
                 case RestorationState.WaitingForMailFromRobinDay2:
-                    this.currentObjective = L("Wait for Lewis to work his magic");
+                    this.CurrentObjective = L("Wait for Lewis to work his magic");
                     break;
 
                 case RestorationState.BuildTractorGarage:
-                    this.currentObjective = L("Have Robin build a garage (buy it from her shop).");
+                    this.CurrentObjective = L("Have Robin build a garage (buy it from her shop).");
                     break;
 
                 case RestorationState.WaitingForSebastianDay1:
                 case RestorationState.WaitingForSebastianDay2:
-                    this.currentObjective = L("Sebastian promised to get on the job right after the barn got built.  Hopefully he's actually on the case.");
+                    this.CurrentObjective = L("Sebastian promised to get on the job right after the barn got built.  Hopefully he's actually on the case.");
                     break;
 
                 case RestorationState.TalkToWizard:
-                    this.currentObjective = L("Ask for help with the strange tractor motor.");
+                    this.CurrentObjective = L("Ask for help with the strange tractor motor.");
                     break;
 
                 case RestorationState.BringStuffToForest:
-                    this.currentObjective = LF($"Put the engine, 20 sap, 5 mixed seeds and an aquamarine in a chest in the secret woods.");
+                    this.CurrentObjective = LF($"Put the engine, 20 sap, 5 mixed seeds and an aquamarine in a chest in the secret woods.");
                     break;
 
                 case RestorationState.BringEngineToSebastian:
-                    this.currentObjective = L("Hopefully the Junimo magic worked!  Get the engine out of the secret woods and bring it to Sebastian.");
+                    this.CurrentObjective = L("Hopefully the Junimo magic worked!  Get the engine out of the secret woods and bring it to Sebastian.");
                     break;
 
                 case RestorationState.BringEngineToMaru:
-                    this.currentObjective = L("Bring the engine to Maru to install.");
+                    this.CurrentObjective = L("Bring the engine to Maru to install.");
                     break;
 
                 case RestorationState.WaitForEngineInstall:
-                    this.currentObjective = L("Maru says that after the engine is installed, it should actually run!  Just have to wait a little bit longer...");
+                    this.CurrentObjective = L("Maru says that after the engine is installed, it should actually run!  Just have to wait a little bit longer...");
                     break;
             }
         }
 
-        public override void CheckIfComplete(NPC n, Item? item)
+        protected override void CheckIfComplete(NPC n, Item? item)
         {
             if (n.Name == "Lewis" && this.State == RestorationState.TalkToLewis)
             {
@@ -113,11 +113,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
             else if (n.Name == "Sebastian" && item?.ItemId == ObjectIds.BustedEngine)
             {
-                this.Spout(n, L("That is the craziest engine I've ever seen.  Have  you shown it to Clint?  I mean, he knows something about metalworking.  Maybe it's some kinda weird alloy?^ ^Or...^Maybe aliens."));
+                this.Spout(n, L("That is the craziest engine I've ever seen.  Have  you shown it to Clint?  I mean, he knows something about metalworking.  Maybe it's some kinda weird alloy?#$b#Or...#$b#Maybe aliens."));
             }
             else if (n.Name == "Clint" && item?.ItemId == ObjectIds.BustedEngine)
             {
-                this.Spout(n, L("Uh...#$b#What is it?  you say it's an Engine?$s#$b#I say it's weird. . .  Hey, is that thing moving?$a#$b#I don't know.  Maybe the Wizard would know what it is, and even if he doesn't, he'll sure pretend like he does if you show it to him."));
+                this.Spout(n, L("Uh...#$b#What is it?  An Engine?$s#$b#I say it's weird. . .  Hey, is that thing moving?$a#$b#I don't know.  Maybe the Wizard would know what it is, and even if he doesn't, he'll sure pretend like he does if you show it to him."));
             }
             else if ((n.Name == "Abigail" || n.Name == "Vincent") && item?.ItemId == ObjectIds.BustedEngine)
             {
@@ -139,7 +139,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
             else if (n.Name == "Maru" && this.State == RestorationState.BringEngineToMaru && this.TryTakeItemsFromPlayer(ObjectIds.WorkingEngine))
             {
-                this.Spout(n, L("Wow!  I mean I have no idea what it does, but I'm sure it'll look cool doing it!$h#$b#You want me to install it in the tractor?  Sure, I'll do it.  I helped Seb haul it out of the mud.  He really did a great job polishing it up.#$b#Just give me a day or so, k?  And be sure to drive it up here sometime, I want to ride it around!$l"));
+                this.Spout(n, L("Wow!  I mean I have no idea what it does, but I'm sure it'll look cool doing it!$h#$b#You want me to install it in the tractor?  Sure, I'll do it.  I helped Seb haul it out of the mud.  He really did a great job polishing it up.#$b#Just give me a day or so, k?  And be sure to drive it up here sometime, I want to ride it around!$h"));
                 this.State = RestorationState.WaitForEngineInstall;
             }
         }

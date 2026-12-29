@@ -2,17 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
-using StardewValley.Buildings;
 using StardewValley.GameData.Buildings;
 using StardewValley.GameData.GarbageCans;
 using StardewValley.GameData.Objects;
 using StardewValley.GameData.Tools;
-using StardewValley.Tools;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -20,17 +17,16 @@ namespace NermNermNerm.Stardew.QuestableTractor
     public class ModEntry
         : Mod, ISimpleLog
     {
-        private IReadOnlyCollection<BaseQuestController> QuestControllers = null!;
+        public QuestControllers QuestControllers { get; private set; }= null!;
+        private DistanceModlet distanceModlet = null!;
+
         private LoaderQuestController loaderQuestController = null!;
         private ScytheQuestController scytheQuestController = null!;
         private SeederQuestController seederQuestController = null!;
-        private BorrowHarpoonQuestController borrowHarpoonQuestController = null!;
-        private RestoreTractorQuestController restoreTractorQuestController = null!;
-        private DistanceModlet distanceModlet = null!;
 
-        public WatererQuestController WatererQuestController = null!;
-        public BorrowHarpoonQuestController BorrowHarpoonQuestController => this.borrowHarpoonQuestController;
-        public RestoreTractorQuestController RestoreTractorQuestController => this.restoreTractorQuestController;
+        public WatererQuestController WatererQuestController { get; private set; } = null!;
+        public BorrowHarpoonQuestController BorrowHarpoonQuestController { get; private set; } = null!;
+        public RestoreTractorQuestController RestoreTractorQuestController { get; private set; } = null!;
 
         public const string SpritesPseudoPath = "Mods/NermNermNerm/QuestableTractor/Sprites";
 
@@ -40,14 +36,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
         public static ModEntry Instance = null!; // Set in ModEntry
 
         public static ModConfig Config = null!;
-        public ModConfigMenu ConfigMenu = new ModConfigMenu();
+        private readonly ModConfigMenu ConfigMenu = new ModConfigMenu();
 
         public ModEntry()
         {
             this.TractorModConfig = new TractorModConfig(this);
         }
 
-        public PetFindsThings PetFindsThings = new PetFindsThings();
+        public readonly PetFindsThings PetFindsThings = new PetFindsThings();
 
         public override void Entry(IModHelper helper)
         {
@@ -69,25 +65,24 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.distanceModlet = new DistanceModlet(this);
             this.distanceModlet.Entry();
 
+            this.WatererQuestController = new WatererQuestController(this);
+            this.RestoreTractorQuestController = new RestoreTractorQuestController(this);
+            this.BorrowHarpoonQuestController = new BorrowHarpoonQuestController(this);
             this.loaderQuestController = new LoaderQuestController(this);
             this.scytheQuestController = new ScytheQuestController(this);
             this.seederQuestController = new SeederQuestController(this);
-            this.WatererQuestController = new WatererQuestController(this);
-            this.borrowHarpoonQuestController = new BorrowHarpoonQuestController(this);
-            this.restoreTractorQuestController = new RestoreTractorQuestController(this);
-            this.QuestControllers = new List<BaseQuestController> { this.restoreTractorQuestController, this.loaderQuestController, this.scytheQuestController, this.seederQuestController, this.WatererQuestController, this.borrowHarpoonQuestController };
+            this.QuestControllers = new QuestControllers(this,
+                this.loaderQuestController,
+                this.scytheQuestController,
+                this.seederQuestController,
+                this.WatererQuestController,
+                this.BorrowHarpoonQuestController,
+                this.RestoreTractorQuestController
+                );
 
             this.Helper.Events.GameLoop.GameLaunched += this.OnGameLaunched;
             this.Helper.Events.Content.AssetRequested += this.OnAssetRequested;
-            this.Helper.Events.GameLoop.OneSecondUpdateTicked += this.GameLoop_OneSecondUpdateTicked;
-            this.Helper.Events.GameLoop.SaveLoaded += (_, _) =>
-            {
-                this.UpdateTractorModConfig();
-                BaseQuest.ClearOldNews();
-
-                // Clean up an entry in modData that was added in 1.1.4 that's no longer a thing.
-                Game1.getFarm()?.modData.Remove("PetFindsThings.InterestingTiles");
-            };
+            this.Helper.Events.GameLoop.SaveLoaded += this.OnGameLoopOnSaveLoaded;
             this.Helper.Events.GameLoop.DayStarted += this.OnDayStarted;
             this.Helper.Events.GameLoop.DayEnding += this.OnDayEnding;
 
@@ -95,6 +90,14 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 I("fixqt"),
                 I("Fixes Questable Tractor - It finds all the objects buried on the farm and adds them to our inventory.  It starts the main tractor quest and the quests for the two hidden parts.  It replaces any missing quest items and deletes excess quest items.  Note this command does not look at or alter chests or other players' inventories.  You can run this command again to get rid of the duplicate if you need to."),
                 this.FixItAll);
+        }
+
+        private void OnGameLoopOnSaveLoaded(object? o, SaveLoadedEventArgs saveLoadedEventArgs)
+        {
+            BaseQuest.ClearOldNews();
+
+            this.QuestControllers.HandleSaveLoaded();
+            this.UpdateTractorModConfig();
         }
 
         private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
@@ -141,14 +144,15 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 return;
             }
 
-            foreach (var qc in this.QuestControllers)
-            {
-                qc.Fix();
-            }
+            this.QuestControllers.Fix();
         }
 
         public void WriteToLog(string message, LogLevel level, bool isOnceOnly)
         {
+            #if DEBUG
+            level = level == LogLevel.Trace ? LogLevel.Debug : level;
+            #endif
+
             if (isOnceOnly)
             {
                 this.Monitor.LogOnce(message, level);
@@ -163,53 +167,17 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             this.TractorModConfig.SetConfig(
                 isHoeUnlocked: true, // <- comes stock
-                isLoaderUnlocked: this.loaderQuestController.IsCompletedByMasterPlayer,
-                isHarvesterUnlocked: this.scytheQuestController.IsCompletedByMasterPlayer,
-                isSpreaderUnlocked: this.seederQuestController.IsCompletedByMasterPlayer,
-                isWatererUnlocked: this.WatererQuestController.IsCompletedByMasterPlayer);
+                isLoaderUnlocked: this.loaderQuestController.IsComplete,
+                isHarvesterUnlocked: this.scytheQuestController.IsComplete,
+                isSpreaderUnlocked: this.seederQuestController.IsComplete,
+                isWatererUnlocked: this.WatererQuestController.IsComplete);
         }
 
-        private void GameLoop_OneSecondUpdateTicked(object? sender, OneSecondUpdateTickedEventArgs e)
-        {
-            if (!Game1.hasLoadedGame)
-            {
-                return;
-            }
-
-            if (Context.IsMainPlayer)
-            {
-                bool IsPlayerInGarage(Character c, Stable b)
-                    => b.intersects(new Rectangle(new Point((int)c.Position.X, (int)c.Position.Y - 128), new Point(64, 128)));
-
-                if (Game1.player is not null
-                    && Game1.player.IsMainPlayer
-                    && Game1.player.currentLocation is Farm
-                    && Game1.player.CurrentItem is not null
-                    && Game1.player.currentLocation.buildings
-                        .OfType<Stable>()
-                        .Where(s => s.buildingType.Value == TractorModConfig.GarageBuildingId)
-                        .Any(s => IsPlayerInGarage(Game1.player, s)))
-                {
-                    foreach (var qc in this.QuestControllers)
-                    {
-                        qc.PlayerIsInGarage(Game1.player.CurrentItem);
-                        if (Game1.player.CurrentItem == null)
-                        {
-                            break;
-                        }
-                    }
-                }
-            }
-        }
 
         [EventPriority(EventPriority.Low)] // Causes our OnDayStarted to come after TractorMod's, which does not set EventPriority
-        public void OnDayStarted(object? sender, DayStartedEventArgs e)
+        private void OnDayStarted(object? sender, DayStartedEventArgs e)
         {
-            foreach (var qc in this.QuestControllers)
-            {
-                // It's up to the QuestControllers to decide if their stuff matters for the current player.
-                qc.OnDayStarted();
-            }
+            this.QuestControllers.HandleDayStarted();
 
             if (Game1.IsMasterGame)
             {
@@ -235,7 +203,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             // things get found, but maybe it'd be better to figure that it takes a while for
             // word to get around...  Although there might be some awkward dialogs with
             // townspeople directly involved in the quest.
-            if (!this.restoreTractorQuestController.IsStarted)
+            if (!this.RestoreTractorQuestController.IsStarted)
             {
                 this.LogTrace($"Added conversation key: {ConversationKeys.TractorNotFound}");
                 Game1.player.activeDialogueEvents[ConversationKeys.TractorNotFound] = 4;
@@ -264,10 +232,10 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// </summary>
         private void OnDayEnding(object? sender, DayEndingEventArgs e)
         {
-            // ? This should be needless if !MasterGame
-            Game1.getFarm().terrainFeatures.RemoveWhere(p => p.Value is DerelictTractorTerrainFeature);
-
-            FakeQuest.RemoveAllFakeQuests(Game1.player);
+            if (Game1.IsMasterGame)
+            {
+                Game1.getFarm().terrainFeatures.RemoveWhere(p => p.Value is DerelictTractorTerrainFeature);
+            }
         }
 
         [EventPriority(EventPriority.Low)] // Causes us to come after TractorMod's, which does not set EventPriority

@@ -1,7 +1,6 @@
 using System;
-using System.Linq;
 using StardewValley;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -11,17 +10,17 @@ namespace NermNermNerm.Stardew.QuestableTractor
     {
         private const int goldBarCount = 10;
 
-        public WatererQuest(WatererQuestController controller)
-            : base(controller)
+        public WatererQuest(WatererQuestController controller, Quest realQuest)
+            : base(controller, realQuest)
         {
             this.questTitle = L("Fix the waterer");
             this.questDescription = L("I found the watering attachment for the tractor, but it's in bad shape, I should ask around town.");
         }
 
-        public override void CheckIfComplete(NPC n, Item? item)
+        protected override void CheckIfComplete(NPC n, Item? item)
         {
             bool itemIsWaterer = item?.ItemId == ObjectIds.BustedWaterer;
-            if ((itemIsWaterer || this.State == WatererQuestState.NoCluesYet) && new string[] { "Clint", "Pierre", "Abigail", "Pam", "Marnie", "Linus", "Gus", "George", "Caroline" }.Contains(n.Name))
+            if ((itemIsWaterer || this.State == WatererQuestState.NoCluesYet) && new[] { "Clint", "Pierre", "Abigail", "Pam", "Marnie", "Gus", "George", "Caroline" }.Contains(n.Name))
             {
                 this.Spout(n, L("Oh, that isn't...  It is!  It's your grandpa's legendary irrigation attachment!  And you *fished* it up you say?  Hah!  Well you would'a had to, wouldn'tya!$1#$b#. . . #$b#Sorry, I gotta compose myself.  You'll want to take this up to the mountain.  Show it to Robin, she can give you the first-hand account.$1#$b#It might not be safe to show it to Demetrius.  I think he's still working through the aftereffects...$s"));
 
@@ -79,29 +78,33 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
         }
 
-        protected override void SetObjective()
+        public override void SetObjective()
         {
             switch (this.State)
             {
                 case WatererQuestState.NoCluesYet:
-                    this.currentObjective = L("Ask the people in town about this thing.");
+                    this.CurrentObjective = L("Ask the people in town about this thing.");
                     break;
                 case WatererQuestState.RobinFingered:
-                    this.currentObjective = L("Ask Robin about this thing.");
+                    this.CurrentObjective = L("Ask Robin about this thing.");
                     break;
                 case WatererQuestState.MaruFingered:
                 case WatererQuestState.MaruFingeredByDemetrius:
-                    this.currentObjective = L("Take it to Maru to see if she'll fix it.");
+                    this.CurrentObjective = L("Take it to Maru to see if she'll fix it.");
                     break;
                 case WatererQuestState.GetGoldBars:
-                    this.currentObjective = LF($"Bring the watering can and {goldBarCount} gold bars to Maru.");
+                    this.CurrentObjective = LF($"Bring the watering can and {goldBarCount} gold bars to Maru.");
                     break;
                 case WatererQuestState.WaitForMaruDay1:
                 case WatererQuestState.WaitForMaruDay2:
-                    this.currentObjective = L("Just gotta wait - should be in the mail any day now.");
+                case WatererQuestState.WaitForMaruGetMail:
+                    this.CurrentObjective = L("Just gotta wait - should be in the mail any day now.");
                     break;
                 case WatererQuestState.InstallPart:
-                    this.currentObjective = L("Bring the fixed waterer to the garage.");
+                    this.CurrentObjective = L("Bring the fixed waterer to the garage.");
+                    break;
+                case WatererQuestState.Complete:
+                default:
                     break;
             }
         }

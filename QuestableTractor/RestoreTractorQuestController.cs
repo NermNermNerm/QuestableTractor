@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.Objects;
-
+using StardewValley.Quests;
 using static NermNermNerm.Stardew.LocalizeFromSource.SdvLocalize;
 
 namespace NermNermNerm.Stardew.QuestableTractor
@@ -12,14 +12,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
     public class RestoreTractorQuestController
         : BaseQuestController<RestorationState>
     {
-#pragma warning disable IDE0052 // Remove unread private members -- This is here to ensure it lives as long as the surrounding class.  If this class wasn't permanent, we'd dispose it.
-        private readonly MasterPlayerModDataMonitor monitor;
-#pragma warning restore IDE0052 // Remove unread private members
-
         public RestoreTractorQuestController(ModEntry mod) : base(mod)
         {
-            this.monitor = new MasterPlayerModDataMonitor(mod.Helper, ModDataKeys.MainQuestStatus, () => mod.TractorModConfig.TractorGarageBuildingCostChanged());
-
             this.Mod.PetFindsThings.AddObjectFinder(this.PetTargetFinder);
         }
 
@@ -43,20 +37,20 @@ namespace NermNermNerm.Stardew.QuestableTractor
             if (this.OverallQuestState == OverallQuestState.NotStarted)
             {
                 // Assume the tractor is unreachable - start the quest.
-                this.CreateQuestNew(Game1.player);
+                this.JoinQuest();
             }
         }
 
         public record EngineRequirement(string itemId, int quantity);
-        public static readonly IReadOnlyCollection<EngineRequirement> engineRequirements = new EngineRequirement[]
-        {
+        public static readonly IReadOnlyCollection<EngineRequirement> engineRequirements =
+        [
             new EngineRequirement(ObjectIds.BustedEngine, 1),
             new EngineRequirement("92" /* sap */, 20),
             new EngineRequirement("770" /* mixed seeds */, 5),
             new EngineRequirement("62" /* aquamarine */, 1),
-        };
+        ];
 
-        protected override string ModDataKey => ModDataKeys.MainQuestStatus;
+        public override string ModDataKey => ModDataKeys.MainQuestStatus;
 
         private Stable? GetGarage() => Game1.getFarm().buildings.OfType<Stable>().FirstOrDefault(s => s.buildingType.Value == TractorModConfig.GarageBuildingId);
 
@@ -70,7 +64,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     break;
                 case RestorationState.WaitingForMailFromRobinDay2:
                     newState = RestorationState.BuildTractorGarage;
-                    Game1.addMail(MailKeys.BuildTheGarage);
                     break;
                 case RestorationState.BuildTractorGarage:
                     var garage = this.GetGarage();
@@ -83,7 +76,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     newState = RestorationState.WaitingForSebastianDay2;
                     break;
                 case RestorationState.WaitingForSebastianDay2:
-                    Game1.addMail(MailKeys.FixTheEngine);
+                    this.AddMailIfCorrectPlayer(MailKeys.FixTheEngine);
                     newState = RestorationState.TalkToWizard;
                     break;
                 case RestorationState.BringStuffToForest:
@@ -93,7 +86,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     }
                     break;
                 case RestorationState.WaitForEngineInstall:
-                    Game1.player.mailbox.Add(MailKeys.TractorDoneMail);
                     newState = RestorationState.Complete;
                     break;
             }
@@ -103,53 +95,62 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         protected override void OnStateChanged()
         {
-            if (!this.IsStarted)
-            {
-                return;
-            }
+            base.OnStateChanged();
 
-            // Doing these invalidations here rather than when the state is set is kindof roundabout,
-            // but at least in the case of AdvanceStateForDayPassing, that doesn't work because when
-            // you invalidate the cache state of buildings, it immediately reloads them, and thus the
-            // state that we have hasn't actually propogated to out to the persistent state yet,
-            // so we read the wrong value.
             switch (this.State)
             {
                 case RestorationState.BuildTractorGarage:
+                    this.AddMailIfCorrectPlayer(MailKeys.BuildTheGarage);
+                    this.Mod.TractorModConfig.TractorGarageBuildingCostChanged();
+                    break;
                 case RestorationState.WaitingForSebastianDay1:
                     this.Mod.TractorModConfig.TractorGarageBuildingCostChanged();
                     break;
-
+                case RestorationState.Complete:
+                    this.AddMailIfCorrectPlayer(MailKeys.TractorDoneMail);
+                    this.StopMonitoringInventoryFor(ObjectIds.BustedEngine);
+                    this.StopMonitoringInventoryFor(ObjectIds.WorkingEngine);
+                    break;
             }
         }
 
-        protected override BaseQuest CreateQuest() => new RestoreTractorQuest();
+        public override BaseQuest CreateQuest(Quest realQuest) => new RestoreTractorQuest(realQuest);
 
         protected override void OnDayStartedQuestNotStarted()
         {
-            DerelictTractorTerrainFeature.PlaceInField(this.Mod);
+            base.OnDayStartedQuestNotStarted();
+            if (Game1.player.IsMainPlayer)
+            {
+                DerelictTractorTerrainFeature.PlaceInField(this.Mod);
+            }
         }
 
         protected override void OnDayStartedQuestInProgress()
         {
             base.OnDayStartedQuestInProgress();
+            this.MonitorInventoryForItem(ObjectIds.BustedEngine, i => this.JoinQuest());
+            this.MonitorInventoryForItem(ObjectIds.WorkingEngine, i => this.JoinQuest());
 
-            var state = this.State;
-            if (state.IsDerelictInTheFields())
+            // Ensure the tractor is placed -- only the main player does this as it's a map edit.
+            if (Game1.player.IsMainPlayer)
             {
-                DerelictTractorTerrainFeature.PlaceInField(this.Mod);
-            }
-            else if (state.IsDerelictInTheGarage())
-            {
-                var garage = this.GetGarage();
-                if (garage is null || garage.isUnderConstruction())
+                var state = this.State;
+                if (state.IsDerelictInTheFields())
                 {
-                    // Could happen I suppose if the user deleted the garage while on the quest.  They can fix it themselves by rebuilding the garage...
-                    this.LogError($"Tractor main quest state is {state} but there's no garage??");
+                    DerelictTractorTerrainFeature.PlaceInField(this.Mod);
                 }
-                else
+                else if (state.IsDerelictInTheGarage())
                 {
-                    DerelictTractorTerrainFeature.PlaceInGarage(this.Mod, garage);
+                    var garage = this.GetGarage();
+                    if (garage is null || garage.isUnderConstruction())
+                    {
+                        // Could happen I suppose if the user deleted the garage while on the quest.  They can fix it themselves by rebuilding the garage...
+                        this.LogError($"Tractor main quest state is {state} but there's no garage??");
+                    }
+                    else
+                    {
+                        DerelictTractorTerrainFeature.PlaceInGarage(this.Mod, garage);
+                    }
                 }
             }
         }

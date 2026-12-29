@@ -17,5 +17,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
         WaitForClint2,
         PickUpLoader,
         InstallTheLoader,
+        Complete,
     }
 }

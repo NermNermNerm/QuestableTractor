@@ -29,9 +29,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
     {
         private Texture2D? texture;
         public const string DerelictTractorPetFinderId = "QuestableTractor.DerelictTractor";
-        private bool farmhandHasFoundTractor = false;
 
-
+        // ReSharper disable once MemberCanBePrivate.Global  <-- Needs to be public for serialization.
         public DerelictTractorTerrainFeature()
             : base(needsTick: false)
         {
@@ -64,7 +63,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             Place(mod, position);
         }
 
-        public static Vector2 GetClearSpotForTractor(ModEntry mod)
+        private static Vector2 GetClearSpotForTractor(ModEntry mod)
         {
             // Find a spot behind a tree on the West side of the map
             bool isGrandpasFarmModRunning = mod.IsRunningGrandpasFarm;
@@ -77,7 +76,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 bool anyCollisions = false;
                 List<Vector2> tilesToClear = new List<Vector2>();
                 // note that trees are 3-wide, and this only looks at the leftmost pair, so we're leaving a little money on the table.
-                foreach (var offset in new Vector2[] { new Vector2(0, -2), new Vector2(1, -2) })
+                foreach (var offset in new[] { new Vector2(0, -2), new Vector2(1, -2) })
                 {
                     var posToCheck = eastSideTree.Tile + offset;
                     var objAtOffset = farm.getObjectAtTile((int)posToCheck.X, (int)posToCheck.Y);
@@ -180,19 +179,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
         public override bool performToolAction(Tool t, int damage, Vector2 tileLocation)
         {
-            if (!ModEntry.Instance.RestoreTractorQuestController.IsStartedByMasterPlayer)
+            if (!ModEntry.Instance.RestoreTractorQuestController.IsStarted)
             {
-                if (Game1.IsMasterGame)
-                {
-                    Game1.drawObjectDialogue(L("This looks like an old tractor.  Perhaps it could help you out around the farm, but it's been out in the weather a long time.  It'll need some fixing.  Maybe somebody in town can help?"));
-                    ModEntry.Instance.RestoreTractorQuestController.CreateQuestNew(Game1.player);
-                }
-                else if (!this.farmhandHasFoundTractor)
-                {
-                    Game1.drawObjectDialogue(LF($"This looks like an old tractor.  You should tell {Game1.MasterPlayer.Name} about this thing."));
-                    this.farmhandHasFoundTractor = true;
-                }
+                Game1.drawObjectDialogue(L("This looks like an old tractor.  Perhaps it could help around the farm, but it's been out in the weather a long time.  It'll need some fixing.  Maybe somebody in town can help?"));
             }
+            ModEntry.Instance.RestoreTractorQuestController.JoinQuest();
 
             return base.performToolAction(t, damage, tileLocation);
         }
@@ -211,10 +202,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                 return;
             }
 
-            if (this.texture is null)
-            {
-                this.texture = ModEntry.Instance.Helper.ModContent.Load<Texture2D>("assets/rustyTractor.png");
-            }
+            this.texture ??= ModEntry.Instance.Helper.ModContent.Load<Texture2D>("assets/rustyTractor.png");
 
             Rectangle tileSheetRect = Game1.getSourceRectForStandardTileSheet(this.texture, 0, 16, 16);
             tileSheetRect.Width = 32;
