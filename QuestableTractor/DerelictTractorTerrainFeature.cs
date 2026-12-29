@@ -62,7 +62,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
             Place(mod, position);
         }
-
+l
         private static Vector2 GetClearSpotForTractor(ModEntry mod)
         {
             // Find a spot behind a tree on the West side of the map

@@ -194,7 +194,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
                     oldValue = (oldValue ?? "").Replace("\n", ":");
                     newValue = (newValue ?? "").Replace("\n", ":");
-                    this.LogWarning($"{Game1.player!.Name} observed change of '{controller.ModDataKey}': '{oldValue}'=>'{newValue}')");
+                    this.LogTrace($"{Game1.player!.Name} observed change of '{controller.ModDataKey}': '{oldValue}'=>'{newValue}')");
                     controller.HandleStateChanged();
                 }
             }
