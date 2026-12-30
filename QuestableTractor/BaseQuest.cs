@@ -46,15 +46,19 @@ namespace NermNermNerm.Stardew.QuestableTractor
         /// <summary>
         ///  Called on either actual or possible interaction with an NPC that could have bearing on a quest.
         /// </summary>
-        /// <param name="n">The NPC the player is interacting with - can be null.</param>
-        /// <param name="item"></param>
+        /// <param name="n">The NPC the player is interacting with.</param>
+        /// <param name="item">
+        ///   Null if this is coming from <see cref="Quest.OnNpcSocialized"/> and non-null if coming from
+        ///   <see cref="Quest.OnItemOfferedToNpc"/>.  Note that just because it's null doesn't mean the
+        ///   player doesn't have something in their hand!
+        /// </param>
         /// <param name="probe">
         ///     True if the player is hovering over the NPC and (Utility.checkForCharacterInteractionAtTile) and the
         ///     object the player is holding can be given as a gift to that NPC.
         /// </param>
         /// <returns>
         ///  <para>
-        ///   Documentation exists for <paramref name="probe"/> in NPC.tryToReceiveActiveObject, which says, regardin the return:
+        ///   Documentation exists for <paramref name="probe"/> in NPC.tryToReceiveActiveObject, which says, regarding the return:
         ///   Whether to return what the method would return if called normally, but without actually accepting the item or making
         ///   any changes to the NPC. This is used to accurately predict whether the NPC would accept or react to the offer.
         ///  </para>
@@ -71,15 +75,26 @@ namespace NermNermNerm.Stardew.QuestableTractor
             //  over the NPC with your mouse and the item selected and tell if they'll be interested in talking
             //  about that item.  Not sure if the game really does that right.
             //
-            // What's especially odd is that Quest.OnNpcSocialized can be called even if the player is holding an
-            // item.  This mod has code in it to look at the player's held item, whether or not item is anything.
-            // My guess at this point is that we can go ahead and call our own methods with item set to the player's
-            // heldItem, and disregard the 'item' coming in here unless it's a probe.
 
             if (probe)
             {
                 return item is not null && this.IsConversationPiece(item);
             }
+
+            // Don't do quest conversations in events.  Surprisingly, the bse game doesn't do this -- if you've
+            // got a quest to talk to an NPC, that will go through even in an event.  It does seem wrong and
+            // users have complained about it, so we'll do what seems like the right thing.
+            if (Game1.eventUp)
+            {
+                return false;
+            }
+
+            // What's especially odd is that Quest.OnNpcSocialized can be called even if the player is holding an
+            // item.  This mod has code in it to look at the player's held item, whether or not item is anything.
+            // My guess at this point is that we can go ahead and call our own methods with item set to the player's
+            // heldItem, and disregard the 'item' coming in here unless it's a probe.  That's what this line
+            // is doing:
+            item ??= Game1.player.ActiveItem;
 
             if (item is not null && !this.IsConversationPiece(item) && item is not Tool)
             {

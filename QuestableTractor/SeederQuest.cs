@@ -26,6 +26,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
             this.State = SeederQuestState.InstallPart;
         }
 
+        protected override bool IsConversationPiece(Item item)
+        {
+            return base.IsConversationPiece(item) || (this.State == SeederQuestState.GiveAlexStuff && item.QualifiedItemId == StardewValley.Object.ironBarQID);
+        }
+
         protected override void CheckIfComplete(NPC n, Item? item)
         {
             bool isHoldingSeeder = item?.ItemId == ObjectIds.BustedSeeder;
@@ -98,12 +103,12 @@ namespace NermNermNerm.Stardew.QuestableTractor
             }
             else if (n.Name == "Alex" && this.State == SeederQuestState.GiveAlexStuff)
             {
-                if (this.TryTakeItemsFromPlayer("(O)335", ironBarCount, ObjectIds.BustedSeeder, 1))
+                if (this.TryTakeItemsFromPlayer(StardewValley.Object.ironBarQID, ironBarCount, ObjectIds.BustedSeeder, 1))
                 {
                     this.State = SeederQuestState.WaitForAlexDay1;
                     this.Spout(n, L("Thanks, that's all the stuff.  Well, I'm off the the garage with Gramps.  I'll send mail or something after we get it working."));
                 }
-                else if (isHoldingSeeder)
+                else if (isHoldingSeeder || item?.QualifiedItemId == StardewValley.Object.ironBarQID)
                 {
                     this.Spout(n, LF($"We'll need the old seeder and {ironBarCount} iron bars.  Bring 'em by when you can."));
                 }

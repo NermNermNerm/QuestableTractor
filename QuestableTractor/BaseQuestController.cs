@@ -129,7 +129,6 @@ namespace NermNermNerm.Stardew.QuestableTractor
 
                 if (oldValue == value)
                 {
-                    this.LogTrace($"{this.ModDataKey} is being set to '{value}', but it's already set to that.");
                     return;
                 }
 
