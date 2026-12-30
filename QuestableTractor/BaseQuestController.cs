@@ -241,6 +241,13 @@ namespace NermNermNerm.Stardew.QuestableTractor
         {
             this.OnStateChanged();
 
+            // Convo topics should only be active when the quest isn't started, so any state change
+            // implies it is started.
+            if (this.HintTopicConversationKey is not null)
+            {
+                Game1.player.activeDialogueEvents.Remove(this.HintTopicConversationKey);
+            }
+
             var quest = this.GetQuest();
             if (quest is null)
             {

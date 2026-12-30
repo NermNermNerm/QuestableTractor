@@ -65,6 +65,8 @@ namespace NermNermNerm.Stardew.QuestableTractor
         protected override void OnStateChanged()
         {
             base.OnStateChanged();
+            Game1.player.activeDialogueEvents.Remove(ConversationKeys.WatererNotFound);
+
             if (this.State == BorrowHarpoonQuestState.Complete)
             {
                 this.StopMonitoringInventoryFor(HarpoonToolId);
