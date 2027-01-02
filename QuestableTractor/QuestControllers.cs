@@ -100,6 +100,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
                     {
                         controller.JoinQuest();
                     }
+                    Game1.player.modData.Remove(controller.ModDataKey);
                 }
             }
         }

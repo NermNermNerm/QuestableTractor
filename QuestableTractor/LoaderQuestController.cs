@@ -146,8 +146,11 @@ namespace NermNermNerm.Stardew.QuestableTractor
         private void RemoveShoesNearDwarf()
         {
             var mines = Game1.locations.FirstOrDefault(l => l.Name == "Mine");
-            var removedShoes = mines?.removeObject(placeInMineForShoes, showDestroyedObject: false);
-            this.LogTrace($"In RemoveShoesNearDwarf, Shoes removed? {removedShoes}");
+            if (mines?.objects.TryGetValue(placeInMineForShoes, out var shoes) == true && shoes.ItemId == ObjectIds.AlexesOldShoe)
+            {
+                var removedShoes = mines?.removeObject(placeInMineForShoes, showDestroyedObject: false);
+                this.LogTrace($"In RemoveShoesNearDwarf, Shoes removed? {removedShoes}");
+            }
         }
 
         private void InvalidateGarbageCanData()
