@@ -324,7 +324,12 @@ namespace NermNermNerm.Stardew.QuestableTractor
             if (Game1.player.Name == lastActivePlayer
                 || (Game1.player == Game1.MasterPlayer && !Game1.getOnlineFarmers().Any(f => f.Name == lastActivePlayer)))
             {
-                if (!Game1.player.hasOrWillReceiveMail(mailKey))
+                // This method is often called from OnStateChanged, which is called from OnDayStart among other places.
+                // The goal is to ensure that it somebody can advance the quest if 'lastActivePlayer' isn't around.
+                // Checking MasterPlayer as well as the current player tries to prevent multiple copies of the letter
+                // arriving, but it doesn't fully guarantee it, and it could be that fully guaranteeing it would be
+                // worse than not.  E.g. Player gets the mail, but then goes offline before reading the mail.
+                if (!Game1.player.hasOrWillReceiveMail(mailKey) && !Game1.MasterPlayer.hasOrWillReceiveMail(mailKey))
                 {
                     this.JoinQuest();
                     Game1.player.mailbox.Add(mailKey);

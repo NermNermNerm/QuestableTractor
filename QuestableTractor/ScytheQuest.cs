@@ -83,12 +83,12 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 this.Spout(n, L("That's the old harvester for the tractor?  I guess it looks like that.#$b#I'm sorry, I don't know anything about farming.$2"));
             }
-            else if (n.Name == "Penny" && this.State.Progress == ScytheQuestStateProgress.MissingParts)
+            else if (n.Name == "Penny" && itemIsBrokenPart && this.State.Progress == ScytheQuestStateProgress.MissingParts)
             {
                 this.Spout(n, L("Missing parts for a 'harvester'?$s#$b#You might ask Jas and Vincent to help look for other parts like that - they told me they used to play out in your south pasture, but they don't anymore because Marnie shooed them away.$4"));
                 this.State = new ScytheQuestState { Progress = ScytheQuestStateProgress.JasAndVincentFingered };
             }
-            else if (n.Name == "Abigail" && (itemIsBrokenPart || this.State.Progress < ScytheQuestStateProgress.JasAndVincentFingered))
+            else if (n.Name == "Abigail" && itemIsBrokenPart && this.State.Progress < ScytheQuestStateProgress.JasAndVincentFingered)
             {
                 this.Spout(n, L("Oh yeah I've seen that - wedged under a tree, right?  Must have been a feat to get it out!#$b#Did Jas or Vincent tell you where to find it?  They used to play near it quite a bit."));
                 this.State = new ScytheQuestState { Progress = ScytheQuestStateProgress.JasAndVincentFingered };
@@ -97,7 +97,7 @@ namespace NermNermNerm.Stardew.QuestableTractor
             {
                 this.Spout(n, L("What is that thing?  A harvester?  Sure, if you say so...  I tell you though, something about that thing seems familiar to me.$s#$b#Well, it looks like a mess, and I've cleaned up a lot messes.  It must be that!$l"));
             }
-            else if (n.Name == "Jodi" && this.State.Progress == ScytheQuestStateProgress.MissingParts)
+            else if (n.Name == "Jodi" && itemIsBrokenPart && this.State.Progress == ScytheQuestStateProgress.MissingParts)
             {
                 this.Spout(n, L("That's the old harvester for the tractor?  I guess it looks like that.  You think it's incomplete?$s#$b#You might ask Jas and Vincent to help look for other parts like that - they used to play out in your south pasture, but don't worry!  Marnie and I asked them not to since you moved in.#$b#You've got enough on your hands without those two hooligans running through the corn!$l"));
                 this.State = new ScytheQuestState { Progress = ScytheQuestStateProgress.JasAndVincentFingered };
